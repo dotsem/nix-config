@@ -18,7 +18,7 @@
     fsType = "ext4";
   };
 
-  networking.hostName = "adguard-home";
+  networking.hostName = lib.mkDefault "adguard-home";
 
   sops.defaultSopsFile = ./secrets.yaml;
 
