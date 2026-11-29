@@ -31,13 +31,16 @@
 
   # Enable Docker for the logging stack
   virtualisation.docker.enable = true;
+  # images on the 8G root filled it; /logs is the separate 8G proxmox mount point
+  virtualisation.docker.daemon.settings.data-root = "/logs/docker";
+  # never let docker start into the bare /logs dir on / if the mount point is missing
+  systemd.services.docker.unitConfig.RequiresMountsFor = [ "/logs" ];
   users.users.sem.extraGroups = [ "docker" ];
 
   # Ensure the docker-compose and config files are present on the system
   environment.etc = {
     "logging/docker-compose.yml".source = ../../../docker/logging/docker-compose.yml;
     "logging/loki-config.yaml".source = ../../../docker/logging/loki-config.yaml;
-    "logging/promtail-config.yaml".source = ../../../docker/logging/promtail-config.yaml;
     "logging/prometheus.yml".source = ../../../docker/logging/prometheus.yml;
     "logging/grafana/provisioning/dashboards/dashboards.yml".source = ../../../docker/logging/grafana/provisioning/dashboards/dashboards.yml;
     "logging/grafana/provisioning/datasources/datasources.yml".source = ../../../docker/logging/grafana/provisioning/datasources/datasources.yml;
@@ -62,7 +65,6 @@
     restartTriggers = [
       config.environment.etc."logging/docker-compose.yml".source
       config.environment.etc."logging/loki-config.yaml".source
-      config.environment.etc."logging/promtail-config.yaml".source
       config.environment.etc."logging/prometheus.yml".source
       config.environment.etc."logging/grafana/provisioning/dashboards/dashboards.yml".source
       config.environment.etc."logging/grafana/provisioning/datasources/datasources.yml".source

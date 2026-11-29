@@ -12,20 +12,6 @@ services:
     networks:
       - logging-net
 
-  promtail:
-    image: grafana/promtail:latest
-    container_name: logging-promtail
-    volumes:
-      - /etc/logging/promtail-config.yaml:/etc/promtail/config.yml
-      - /var/run/docker.sock:/var/run/docker.sock
-      - /var/lib/docker/containers:/var/lib/docker/containers:ro
-    command: -config.file=/etc/promtail/config.yml
-    restart: unless-stopped
-    depends_on:
-      - loki
-    networks:
-      - logging-net
-
   prometheus:
     image: prom/prometheus:latest
     container_name: logging-prometheus

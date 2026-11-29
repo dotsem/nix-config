@@ -41,7 +41,6 @@ jobs:
         image:
           - grafana/grafana:latest
           - grafana/loki:latest
-          - grafana/promtail:latest
           - prom/prometheus:latest
           - tombursch/kitchenowl-backend:latest
           - tombursch/kitchenowl-web:latest

@@ -111,7 +111,7 @@
         lonely-lodge = mkServer [
           ./machines/server/lonely-lodge/configuration.nix
           {
-            custom.server.description = "logging stack with grafana, loki and promtail, logs for all nixos machines";
+            custom.server.description = "logging stack with grafana, loki and prometheus, logs for all nixos machines";
           }
         ];
 

@@ -27,7 +27,7 @@ This repository uses NixOS 26.05 and the following declarative tools:
 ├── devshell/              # Language-specific devshell configurations
 │   └── flake.nix          # Flake outputs for Rust, Go, Python, Web, Flutter, C/C++, C#, Java, PHP
 ├── docker/                # Multi-container orchestration configurations
-│   └── logging/           # Central Grafana, Loki, Promtail, and Prometheus telemetry stack
+│   └── logging/           # Central Grafana, Loki, and Prometheus telemetry stack
 ├── lib/                   # Infrastructure configuration helpers
 │   └── hosts.nix          # Static IP definitions and network topology mappings
 ├── machines/              # Host-specific configurations
@@ -51,7 +51,7 @@ This repository uses NixOS 26.05 and the following declarative tools:
 | **lobby** | Server (LXC) | `192.168.10.101` | Central homelab gateway dashboard (Homepage), Gatus status monitoring, ntfy push notification server, and Healthchecks.io heartbeat ping. | `machines/server/lobby` |
 | **retail-row** | Server (VM) | `192.168.10.102` | Production application server hosting GoStrategy and World Wide Bulb with Nginx reverse proxy. | `machines/server/retail-row` |
 | **salty-springs** | Server (VM) | `192.168.10.107` | Staging application server for GoStrategy and World Wide Bulb. | `machines/server/salty-springs` |
-| **lonely-lodge** | Server (LXC) | `192.168.10.103` | Telemetry & log aggregation node running Docker-managed Grafana, Loki, Promtail, and Prometheus. | `machines/server/lonely-lodge` |
+| **lonely-lodge** | Server (LXC) | `192.168.10.103` | Telemetry & log aggregation node running Docker-managed Grafana, Loki, and Prometheus (logs shipped by Alloy on every server). | `machines/server/lonely-lodge` |
 | **battle-bus** | Server (LXC) | `192.168.10.104` | Primary Edge Ingress Gateway with Nginx reverse proxy and Cloudflare Tunnel (on rebootvan). | `machines/server/battle-bus` |
 | **battle-bus-sd** | Server (LXC) | `192.168.10.154` | Secondary Edge Ingress Gateway with Nginx reverse proxy and Cloudflare Tunnel (on supplydrop). | `machines/server/battle-bus` |
 | **greasy-grove** | Server (LXC) | `192.168.10.105` | Kitchen, inventory & pantry logistics server hosting Homebox and KitchenOwl. | `machines/server/greasy-grove` |
