@@ -27,7 +27,7 @@ jobs:
       contents: read
       pull-requests: write
       issues: write
-    uses: dotactions/security/.github/workflows/trivy-audit.yml@1558970a27d19b3324f329524934d67d1f6b01fd # v0.2.0
+    uses: dotactions/security/.github/workflows/trivy-audit.yml@02c4f51cc52359c5eedce9e310760ec150748f12 # v0.3.0
     with:
       severity: CRITICAL,HIGH
       fail-on-findings: false
@@ -48,7 +48,7 @@ jobs:
       contents: read
       pull-requests: write
       issues: write
-    uses: dotactions/security/.github/workflows/trivy-audit.yml@1558970a27d19b3324f329524934d67d1f6b01fd # v0.2.0
+    uses: dotactions/security/.github/workflows/trivy-audit.yml@02c4f51cc52359c5eedce9e310760ec150748f12 # v0.3.0
     with:
       scan-type: image
       image-ref: ${{ matrix.image }}
