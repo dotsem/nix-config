@@ -3,7 +3,7 @@
     ./desktop-environment.nix
     ./media.nix
     ./hardware.nix
-    ./refind.nix
+    ./limine.nix
     ./services.nix
     ./packages.nix
     ./user.nix
