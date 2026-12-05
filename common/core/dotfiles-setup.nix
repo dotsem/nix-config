@@ -66,9 +66,10 @@
           pkg="''${pkg_dir##*/}"
           [[ "$pkg" == .* ]] && continue
 
-          ${lib.optionalString (!config.custom.isDesktop && !config.custom.isWsl) ''
-            if [[ " ''${headless_packages[*]} " != *" $pkg "* ]]; then
-              echo "Skipping non-headless package on server: $pkg"
+          ${lib.optionalString (!config.custom.isDesktop) ''
+            # wsl takes all of shared/, but the flat layout mixes desktop packages in
+            if [[ ${if config.custom.isWsl then ''"$profile" = "." && '' else ""}" ''${headless_packages[*]} " != *" $pkg "* ]]; then
+              echo "Skipping non-headless package: $pkg"
               continue
             fi
           ''}
@@ -79,8 +80,9 @@
             target="$HOME/$rel_path"
 
             # prevent deleting files in .dotfiles when target traverses a symlinked parent directory
-            real_target=$(realpath -m "$target" 2>/dev/null || true)
-            if [[ "$real_target" == "$HOME/.dotfiles"* ]]; then
+            # resolve only the parent: resolving the target would follow a dangling link into .dotfiles and skip it
+            real_parent=$(realpath -m "$(dirname "$target")" 2>/dev/null || true)
+            if [[ "$real_parent" == "$HOME/.dotfiles"* ]]; then
               continue
             fi
 
