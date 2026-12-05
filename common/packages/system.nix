@@ -1,11 +1,8 @@
 { config, pkgs, ... }: {
+  imports = [ ./shell.nix ];
+
   environment.systemPackages = with pkgs; [
     # shell & terminal
-    starship
-    zoxide
-    fnm
-    atuin
-    sccache
     xsel
     xclip
     kitty
@@ -19,18 +16,10 @@
     hyprshot
 
     # terminal alternatives
-    bat
-    duf
-    eza
-    fd
-    fzf
-    ripgrep
     ripgrep-all
-    sd
 
     # system monitoring & diagnostics
     glances
-    htop
     inxi
     smartmontools
     strace
@@ -43,12 +32,7 @@
     tuptime
 
     # file & archive
-    lf
-    p7zip
     rclone
-    rsync
-    stow
-    unzip
     unrar
     upx
 
