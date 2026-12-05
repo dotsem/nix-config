@@ -27,6 +27,9 @@
 
     sops-nix.url = "github:Mic92/sops-nix";
     sops-nix.inputs.nixpkgs.follows = "nixpkgs";
+
+    nixos-wsl.url = "github:nix-community/NixOS-WSL/main";
+    nixos-wsl.inputs.nixpkgs.follows = "nixpkgs";
   };
 
   outputs =
@@ -91,6 +94,18 @@
             inputs.disko.nixosModules.disko
             inputs.sops-nix.nixosModules.sops
             ./machines/desktop/testLaptop/configuration.nix
+          ];
+        };
+
+        workWSL = nixpkgs.lib.nixosSystem {
+          system = "x86_64-linux";
+          specialArgs = { inherit inputs; };
+          modules = [
+            ./common/core
+            ./common/packages/programming.nix
+            inputs.nixos-wsl.nixosModules.default
+            inputs.sops-nix.nixosModules.sops
+            ./machines/wsl/workWSL/configuration.nix
           ];
         };
 

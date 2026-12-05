@@ -25,5 +25,12 @@
       default = false;
       description = "Whether this system is a desktop workstation";
     };
+    isWsl = lib.mkOption {
+      type = lib.types.bool;
+      # `or false`: the wsl option only exists on hosts that import NixOS-WSL
+      default = config.wsl.enable or false;
+      readOnly = true;
+      description = "Whether this system runs inside WSL (set by NixOS-WSL's wsl.enable)";
+    };
   };
 }

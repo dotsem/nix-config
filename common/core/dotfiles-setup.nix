@@ -49,76 +49,74 @@
 
       cd "$HOME/.dotfiles"
 
-      # Pre-stow conflict resolution
-      while read -r stow_file; do
-        rel_path="''${stow_file#./}"
-        rel_path="''${rel_path#*/}"
-        target="$HOME/$rel_path"
+      # The dotfiles repo splits packages into shared/ (every Linux host, WSL
+      # included), linux/ (desktops only) and windows/ (never stowed here).
+      # The old flat layout, with packages at the repo root, still works.
+      if [ -d shared ]; then
+        profiles=(shared ${lib.optionalString config.custom.isDesktop "linux"})
+      else
+        profiles=(.)
+      fi
 
-        # prevent deleting files in .dotfiles when target traverses a symlinked parent directory
-        real_target=$(realpath -m "$target" 2>/dev/null || true)
-        if [[ "$real_target" == "$HOME/.dotfiles"* ]]; then
-          continue
-        fi
-
-        if [ -e "$target" ] || [ -L "$target" ]; then
-          if [ -L "$target" ]; then
-            link_target=$(readlink "$target")
-            if [[ "$link_target" == *".dotfiles"* ]]; then
-              continue
-            fi
-          fi
-
-          echo "Removing conflicting target: $target"
-          rm -rf "$target"
-        fi
-      done < <(find . -not -path './.git/*' -not -name '.gitignore' -not -type d)
-
-      # Stow packages
       headless_packages=("bash" "fish" "nvim" "btop" "fastfetch" "lf" "tmux" "git")
 
-      for dir in */; do
-        dir="''${dir%/}"
-        if [[ "$dir" != .* ]]; then
-          ${if !config.custom.isDesktop then ''
-            is_headless=0
-            for pkg in "''${headless_packages[@]}"; do
-              if [ "$dir" = "$pkg" ]; then
-                is_headless=1
-                break
-              fi
-            done
-            if [ "$is_headless" -eq 0 ]; then
-              echo "Skipping non-headless package on server: $dir"
+      for profile in "''${profiles[@]}"; do
+        for pkg_dir in "$profile"/*/; do
+          pkg_dir="''${pkg_dir%/}"
+          pkg="''${pkg_dir##*/}"
+          [[ "$pkg" == .* ]] && continue
+
+          ${lib.optionalString (!config.custom.isDesktop && !config.custom.isWsl) ''
+            if [[ " ''${headless_packages[*]} " != *" $pkg "* ]]; then
+              echo "Skipping non-headless package on server: $pkg"
               continue
             fi
-          '' else ""}
+          ''}
 
-          echo "Stowing package: $dir"
-          
-          ignore_pattern=""
-          while read -r symlink_file; do
-            if [ -L "$symlink_file" ]; then
-              link_target=$(readlink "$symlink_file")
-              if [[ "$link_target" == /* ]]; then
-                rel_symlink="''${symlink_file#$dir/}"
-                rel_symlink_escaped=$(echo "$rel_symlink" | sed 's/\./\\./g')
-                if [ -z "$ignore_pattern" ]; then
-                  ignore_pattern="$rel_symlink_escaped"
-                else
-                  ignore_pattern="$ignore_pattern|$rel_symlink_escaped"
+          # Pre-stow conflict resolution
+          while read -r stow_file; do
+            rel_path="''${stow_file#"$pkg_dir/"}"
+            target="$HOME/$rel_path"
+
+            # prevent deleting files in .dotfiles when target traverses a symlinked parent directory
+            real_target=$(realpath -m "$target" 2>/dev/null || true)
+            if [[ "$real_target" == "$HOME/.dotfiles"* ]]; then
+              continue
+            fi
+
+            if [ -e "$target" ] || [ -L "$target" ]; then
+              if [ -L "$target" ] && [ -e "$target" ]; then
+                link_target=$(readlink "$target")
+                if [[ "$link_target" == *".dotfiles"* ]]; then
+                  continue
                 fi
               fi
+
+              # dangling links into .dotfiles are left over from before the profile split
+              echo "Removing conflicting target: $target"
+              rm -rf "$target"
             fi
-          done < <(find "$dir" -type l 2>/dev/null || true)
-          
+          done < <(find "$pkg_dir" -not -name '.gitignore' -not -type d)
+
+          echo "Stowing package: $pkg_dir"
+
+          ignore_pattern=""
+          while read -r symlink_file; do
+            link_target=$(readlink "$symlink_file")
+            if [[ "$link_target" == /* ]]; then
+              rel_symlink="''${symlink_file#"$pkg_dir/"}"
+              rel_symlink_escaped=$(echo "$rel_symlink" | sed 's/\./\./g')
+              ignore_pattern="''${ignore_pattern:+$ignore_pattern|}$rel_symlink_escaped"
+            fi
+          done < <(find "$pkg_dir" -type l 2>/dev/null || true)
+
           if [ -n "$ignore_pattern" ]; then
-            echo "Ignoring absolute symlinks in $dir: $ignore_pattern"
-            ${pkgs.stow}/bin/stow -v -R --no-folding --ignore="($ignore_pattern)" -t "$HOME" "$dir"
+            echo "Ignoring absolute symlinks in $pkg_dir: $ignore_pattern"
+            ${pkgs.stow}/bin/stow -v -R --no-folding --ignore="($ignore_pattern)" -d "$profile" -t "$HOME" "$pkg"
           else
-            ${pkgs.stow}/bin/stow -v -R --no-folding -t "$HOME" "$dir"
+            ${pkgs.stow}/bin/stow -v -R --no-folding -d "$profile" -t "$HOME" "$pkg"
           fi
-        fi
+        done
       done
 
       ${lib.optionalString config.custom.isDesktop ''
