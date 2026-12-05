@@ -6,6 +6,8 @@
 
   networking.hostName = "weasel";
 
+  nixpkgs.config.allowUnfree = true;
+
   virtualisation.docker.enable = true;
   users.users.${config.custom.username}.extraGroups = [ "docker" ];
 
