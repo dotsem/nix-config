@@ -97,7 +97,7 @@
           ];
         };
 
-        workWSL = nixpkgs.lib.nixosSystem {
+        weasel = nixpkgs.lib.nixosSystem {
           system = "x86_64-linux";
           specialArgs = { inherit inputs; };
           modules = [
@@ -105,7 +105,7 @@
             ./common/packages/programming.nix
             inputs.nixos-wsl.nixosModules.default
             inputs.sops-nix.nixosModules.sops
-            ./machines/wsl/workWSL/configuration.nix
+            ./machines/wsl/weasel/configuration.nix
           ];
         };
 
