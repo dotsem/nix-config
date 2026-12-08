@@ -28,6 +28,7 @@ keys:
   - &server_risky "age1he4sg5qt5cn0plsuuvug6j2hc85swuk9qesfcs45t3tf3fk9hdes3gfumn"
   - &server_salty "age1mpsg7zy8u3pa8u6xwfzwz4f09c0u8zp2rfl0mqxc99l678q05ysscnz39w"
   - &server_vault "age16jpzk7p74d6fgdk5640gapdjurduw8xdn2nzsyxea93x6k050vlqvy2lc0"
+  - &server_tilted ""
 
 creation_rules:
   - path_regex: machines/server/retail-row/secrets\.yaml$
@@ -101,3 +102,11 @@ creation_rules:
           - *user_sem
           - *user_bitwarden
           - *server_vault
+
+  # tilted-towers: host key not registered yet. After first boot, run
+  # `ssh-to-age < /etc/ssh/ssh_host_ed25519_key.pub`, add it as &server_tilted and list it here, then `sops updatekeys`.
+  - path_regex: machines/server/tilted-towers/secrets\.yaml$
+    key_groups:
+      - age:
+          - *user_sem
+          - *user_bitwarden

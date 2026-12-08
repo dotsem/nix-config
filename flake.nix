@@ -52,9 +52,21 @@
           inputs.sops-nix.nixosModules.sops
         ] ++ extraModules;
       };
+
+      # isolated agent hosts: unstable (t3code/codex), no common/core or common/server
+      mkAgentHost = extraModules: nixpkgs.lib.nixosSystem {
+        system = "x86_64-linux";
+        specialArgs = { inherit inputs hosts; };
+        modules = [
+          inputs.disko.nixosModules.disko
+          inputs.sops-nix.nixosModules.sops
+        ] ++ extraModules;
+      };
     in
     {
       nixosConfigurations = {
+        tilted-towers = mkAgentHost [ ./machines/server/tilted-towers/configuration.nix ];
+
         nasaPC = nixpkgs.lib.nixosSystem {
           system = "x86_64-linux";
           specialArgs = { inherit inputs; };

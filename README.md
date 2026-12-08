@@ -57,6 +57,7 @@ This repository uses NixOS 26.05 and the following declarative tools:
 | **greasy-grove** | Server (LXC) | `192.168.10.105` | Kitchen, inventory & pantry logistics server hosting Homebox and KitchenOwl. | `machines/server/greasy-grove` |
 | **risky-reels** | Server (LXC) | `192.168.10.106` | Jellyfin media streaming server with VA-API hardware transcoding (on supplydrop). | `machines/server/risky-reels` |
 | **the-vault** | Server (LXC) | `192.168.10.109` | PrivateBin zero-knowledge, burn-after-reading secret sharing at `privatebin.dotsem.be`. | `machines/server/the-vault` |
+| **tilted-towers** | Server (VM) | `192.168.10.112` | Isolated AI agent host: per-agent users, T3 Code + Codex, rootless podman, tailnet-only access, egress limited to the internet and greasy-grove. Does not use `common/core` or `common/server`. | `machines/server/tilted-towers` |
 | **tailscale** | Server (LXC) | `192.168.10.110` | Secure remote access subnet router and exit node. | `machines/server/tailscale` |
 
 ## Getting Started & Workflows
