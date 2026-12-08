@@ -4,13 +4,12 @@
   hosts,
   ...
 }:
-let
-  keys = import ../../../lib/keys.nix;
-in
 {
-  # Deliberately does not import common/core or common/server wholesale: no shared users,
-  # dotfiles, telemetry (monitoring.nix ships logs to the shared loki) or sops recipients.
+  # Deliberately does not import common/core or common/server wholesale: no dotfiles,
+  # telemetry (monitoring.nix ships logs to the shared loki) or sops recipients.
+  # users.nix is the single source for sem and the root deploy keys (just rebuild uses root@ip).
   imports = [
+    ../../../common/core/users.nix
     ../../../common/core/packages.nix
     ../../../common/core/security.nix
     ../../../common/server/motd.nix
@@ -50,12 +49,6 @@ in
 
   # core/security.nix sets "no"; just rebuild deploys as root@ip
   services.openssh.settings.PermitRootLogin = lib.mkForce "prohibit-password";
-  # root is the deploy/admin account (just rebuild uses root@ip)
-  users.users.root.openssh.authorizedKeys.keys = [
-    keys.toasterBTW
-    keys.bitwarden
-  ];
-
   sops.defaultSopsFile = ./secrets.yaml;
   sops.secrets.tailscale_auth_key = { };
   services.tailscale = {
