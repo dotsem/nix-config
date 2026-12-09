@@ -166,3 +166,30 @@ No need to document anything (or almost) in a Google Doc. The whole system is de
 I can spin up the same system on a new machine with the same configuration and it will be identical to the old one.
 It also gives an easy centralized way of configuring servers, without ever forgetting what you exactly configured.
 It is also incredibly powerful in the age of AI to find bugs, improve my system and find new ways to use it.
+### Application deployment account migration
+
+On salty-springs (staging) and retail-row (production), World Wide Bulb uses
+`deploy-wwb` and GoStrategy uses `deploy-gostrategy`. Each existing environment
+key authenticates its own app. SSH file transfers and remote shell commands run
+inside that account's permissions. Each account owns a rootless Docker daemon
+that starts at boot. Its images, volumes, registry login and networks are separate.
+
+1. Pause CI and migrate staging first. In each app's deployment environment set
+   the SSH username (WWB uses `SSH_USER`) and deployment directory (WWB uses
+   `DEPLOY_PATH`) to the matching account and a path such as
+   `/home/deploy-wwb/app`. Keep the matching environment's SSH private key.
+2. Before switching traffic, inventory mounts, credentials and current image
+   versions on the old daemon. Quiesce writes and take an application-consistent
+   backup. Stop the old stack to release its ports, retaining volumes for rollback.
+3. Restore only that app's files into its private home and restore named volumes
+   through its new daemon. Check ownership from inside the container because
+   rootless Docker maps container UIDs. Update absolute bind paths and registry
+   credentials. Preserve Compose project names where volume names depend on them.
+4. In every remote shell that invokes Docker, including noninteractive workflows,
+   run `export DOCKER_HOST="unix:///run/user/$(id -u)/docker.sock"` first.
+   Run the usual Compose pull, up, status, logs and cleanup commands as the app
+   user. Confirm ingress, data, restart persistence and logs before enabling CI.
+   Rootless containers default to journald and ship through Alloy's journal input.
+   Check dashboards that previously selected rootful Docker container labels.
+5. For rollback, stop the rootless stack, reconcile any writes since cutover,
+   and have an operator restart the retained stack on the system daemon.
