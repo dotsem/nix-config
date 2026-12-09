@@ -10,6 +10,7 @@ let
 in
 {
   imports = [
+    (import ../../../common/server/backend-firewall.nix { port = 1001; })
     ./hardware-configuration.nix
     ../../../common/core/default.nix
     ../../../common/server/default.nix
@@ -61,7 +62,6 @@ in
     22
     # GoStrategy
     1000
-    1001
     # World Wide Bulb
     5000
     5010

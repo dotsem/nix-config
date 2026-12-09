@@ -2,6 +2,12 @@ auth_enabled: false
 
 server:
   http_listen_port: 3100
+  http_tls_config:
+    cert_file: /etc/loki/server.pem
+    key_file: /etc/loki/server.key
+    client_auth_type: RequireAndVerifyClientCert
+    client_ca_file: /etc/loki/ca.pem
+  grpc_listen_address: 127.0.0.1
   grpc_listen_port: 9096
 
 common:
