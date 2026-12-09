@@ -44,7 +44,7 @@ creation_rules:
           - *user_bitwarden
           - *server_lonely
 
-  - path_regex: machines/server/lobby/secrets\.yaml$
+  - path_regex: machines/server/lobby/(adguard-admin/)?secrets\.yaml$
     key_groups:
       - age:
           - *user_sem
@@ -66,7 +66,7 @@ creation_rules:
           - *user_bitwarden
           - *server_greasy
 
-  - path_regex: machines/server/adguard-home/secrets\.yaml$
+  - path_regex: machines/server/adguard-home/(adguard-admin/)?secrets\.yaml$
     key_groups:
       - age:
           - *user_sem

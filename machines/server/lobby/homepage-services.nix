@@ -71,6 +71,8 @@
           href = "http://${hosts.adguard-home.ip}:3000";
           widget = {
             type = "adguard";
+            username = "admin";
+            password = "{{HOMEPAGE_VAR_ADGUARD_PASSWORD}}";
             url = "http://${hosts.adguard-home.ip}:3000";
           };
         };
@@ -81,6 +83,8 @@
           href = "http://${hosts.adguard-home-zp.ip}:3000";
           widget = {
             type = "adguard";
+            username = "admin";
+            password = "{{HOMEPAGE_VAR_ADGUARD_PASSWORD}}";
             url = "http://${hosts.adguard-home-zp.ip}:3000";
           };
         };

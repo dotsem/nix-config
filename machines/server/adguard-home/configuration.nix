@@ -27,11 +27,26 @@
   # Disable systemd-resolved so AdGuard Home can bind to port 53
   services.resolved.enable = false;
 
-  # Enable AdGuard Home
+  sops.secrets.admin_hash = {
+    sopsFile = ./adguard-admin/secrets.yaml;
+    restartUnits = [ "adguardhome.service" ];
+  };
+
+  systemd.services.adguardhome = {
+    serviceConfig.LoadCredential = "admin_hash:${config.sops.secrets.admin_hash.path}";
+    # inject the bcrypt hash after the upstream unit installs its immutable settings
+    preStart = lib.mkAfter ''
+      hash=$(<"$CREDENTIALS_DIRECTORY/admin_hash")
+      [[ "$hash" =~ ^\$2[aby]\$[0-9]{2}\$[./A-Za-z0-9]{53}$ ]]
+      printf 's|ADGUARD_ADMIN_HASH|%s|g\n' "$hash" | sed -i -f - "$STATE_DIRECTORY/AdGuardHome.yaml"
+    '';
+  };
+
   services.adguardhome = {
     enable = true;
     mutableSettings = false;
     settings = {
+      users = [ { name = "admin"; password = "ADGUARD_ADMIN_HASH"; } ];
       http = {
         address = "0.0.0.0:3000";
       };
@@ -76,7 +91,10 @@
     };
   };
 
-  # Open DNS (53) and HTTP Web Admin (80, 3000) ports
-  networking.firewall.allowedTCPPorts = [ 53 80 3000 ];
+  # lobby polls the API directly; administrators can forward localhost:3000 over SSH
+  networking.firewall.extraCommands = ''
+    iptables -A nixos-fw -p tcp -s ${hosts.lobby.ip} --dport 3000 -j nixos-fw-accept
+  '';
+  networking.firewall.allowedTCPPorts = [ 53 ];
   networking.firewall.allowedUDPPorts = [ 53 ];
 }

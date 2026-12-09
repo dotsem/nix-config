@@ -134,14 +134,14 @@ let
         {
           name = "AdGuard Home (Reboot Van)";
           group = "Core Infrastructure";
-          url = "http://${hosts.adguard-home.ip}:3000";
+          url = "http://${hosts.adguard-home.ip}:3000/login.html";
           interval = "1m";
           conditions = [ "[STATUS] == 200" ];
         }
         {
           name = "AdGuard Home (Zero Point)";
           group = "Core Infrastructure";
-          url = "http://${hosts.adguard-home-zp.ip}:3000";
+          url = "http://${hosts.adguard-home-zp.ip}:3000/login.html";
           interval = "1m";
           conditions = [ "[STATUS] == 200" ];
         }
