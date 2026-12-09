@@ -13,6 +13,7 @@
     ../../../common/core/packages.nix
     ../../../common/core/security.nix
     ../../../common/server/motd.nix
+    ../../../common/server/monitoring.nix
     ./hardware-configuration.nix
     ../../../common/disko-config.nix
     ./agents.nix
