@@ -73,6 +73,7 @@ jobs:
           - lonely-lodge
           - risky-reels
           - salty-springs
+          - tilted-towers
           - tailscale
     runs-on: ubuntu-24.04
     timeout-minutes: 90 # TODO: unmeasured, tune after the first runs

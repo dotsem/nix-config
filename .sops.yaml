@@ -28,6 +28,7 @@ keys:
   - &server_risky "age1he4sg5qt5cn0plsuuvug6j2hc85swuk9qesfcs45t3tf3fk9hdes3gfumn"
   - &server_salty "age1mpsg7zy8u3pa8u6xwfzwz4f09c0u8zp2rfl0mqxc99l678q05ysscnz39w"
   - &server_vault "age16jpzk7p74d6fgdk5640gapdjurduw8xdn2nzsyxea93x6k050vlqvy2lc0"
+  - &server_tilted "age1zgya09rnw5sfa88g5074tn9u9whc3mn2qg6wu63jj87hcy64da5suncr32"
 
 creation_rules:
   - path_regex: machines/server/retail-row/secrets\.yaml$
@@ -101,3 +102,10 @@ creation_rules:
           - *user_sem
           - *user_bitwarden
           - *server_vault
+
+  - path_regex: machines/server/tilted-towers/secrets\.yaml$
+    key_groups:
+      - age:
+          - *user_sem
+          - *user_bitwarden
+          - *server_tilted

@@ -21,6 +21,7 @@
   salty-springs = { ip = "192.168.10.107"; domain = "salty-springs.home"; prefixLength = 24; gateway = "192.168.10.1"; };
   the-vault    = { ip = "192.168.10.109"; domain = "the-vault.home"; prefixLength = 24; gateway = "192.168.10.1"; };
   tailscale    = { ip = "192.168.10.110"; domain = "tailscale.home"; prefixLength = 24; gateway = "192.168.10.1"; };
+  tilted-towers = { ip = "192.168.10.112"; domain = "tilted-towers.home"; prefixLength = 24; gateway = "192.168.10.1"; };
 
   # network hardware
   netgear-switch = { ip = "192.168.0.9"; }; # ch-ignore

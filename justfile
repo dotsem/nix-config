@@ -83,6 +83,7 @@ greasy-grove: (rebuild "greasy-grove" env_var("GREASY_GROVE_IP"))
 risky-reels:  (rebuild "risky-reels"  env_var("RISKY_REELS_IP"))
 salty-springs: (rebuild "salty-springs" env_var("SALTY_SPRINGS_IP"))
 the-vault:    (rebuild "the-vault"    env_var("THE_VAULT_IP"))
+tilted-towers: (rebuild "tilted-towers" env_var("TILTED_TOWERS_IP"))
 
 # Prepare target configuration for initial fast bootstrap (essential apps only)
 bootstrap-prep:
