@@ -4,6 +4,9 @@
   hosts,
   ...
 }:
+let
+  dns = import ../../../lib/dns.nix;
+in
 {
   # Deliberately does not import common/core or common/server wholesale: no dotfiles,
   # telemetry (monitoring.nix ships logs to the shared loki) or sops recipients.
@@ -46,7 +49,7 @@
     interface = "ens18";
   };
   # public resolvers: the LAN resolver (adguard) is in the blocked private range
-  networking.nameservers = [ "1.1.1.1" "9.9.9.9" ];
+  networking.nameservers = dns.resolvers;
 
   # core/security.nix sets "no"; just rebuild deploys as root@ip
   services.openssh.settings.PermitRootLogin = lib.mkForce "prohibit-password";

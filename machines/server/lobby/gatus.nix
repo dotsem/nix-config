@@ -7,6 +7,7 @@
 }:
 let
   yaml = pkgs.formats.yaml { };
+  dns = import ../../../lib/dns.nix;
 
   defaultAlerts = [
     {
@@ -229,11 +230,15 @@ let
       enableAlerting = false;
       endpoints = [
         {
-          name = "Cloudflare DNS";
+          name = "Upstream DNS";
           group = "External DNS";
-          url = "https://1.1.1.1";
+          url = builtins.head dns.resolvers;
+          dns = {
+            query-name = "github.com";
+            query-type = "A";
+          };
           interval = "1m";
-          conditions = [ "[STATUS] == 200" ];
+          conditions = [ "[DNS_RCODE] == NOERROR" ];
         }
         {
           name = "GitHub";
