@@ -6,6 +6,9 @@
   modulesPath,
   ...
 }:
+let
+  dns = import ../../../lib/dns.nix;
+in
 {
   imports = [
     (modulesPath + "/virtualisation/proxmox-lxc.nix")
@@ -22,7 +25,7 @@
 
   sops.defaultSopsFile = ./secrets.yaml;
 
-  networking.nameservers = lib.mkForce [ "1.1.1.1" ];
+  networking.nameservers = lib.mkForce dns.resolvers;
 
   # Disable systemd-resolved so AdGuard Home can bind to port 53
   services.resolved.enable = false;
@@ -38,14 +41,8 @@
       dns = {
         bind_hosts = [ "0.0.0.0" ];
         port = 53;
-        bootstrap_dns = [
-          "9.9.9.9"
-          "1.1.1.1"
-        ];
-        upstream_dns = [
-          "https://cloudflare-dns.com/dns-query"
-          "https://dns.quad9.net/dns-query"
-        ];
+        bootstrap_dns = dns.resolvers;
+        upstream_dns = dns.doh;
       };
       filtering = {
         protection_enabled = true;
