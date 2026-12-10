@@ -24,8 +24,15 @@ in
   ];
 
   # define agents here
-  custom.agents.users.jonesy.port = 3773;
-  custom.agents.users.peely.port = 3774;
+  #! manual post-install: run `claude login` / `codex login` as each agent
+  custom.agents.users.jonesy = {
+    port = 3773;
+    providers = [ "codex" "claude" ];
+  };
+  custom.agents.users.peely = {
+    port = 3774;
+    providers = [ "codex" ];
+  };
 
   networking.hostName = "tilted-towers";
   time.timeZone = "Europe/Brussels";

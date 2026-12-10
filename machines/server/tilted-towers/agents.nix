@@ -8,8 +8,15 @@ let
   cfg = config.custom.agents;
   keys = import ../../../lib/keys.nix;
 
+  # Values are attribute names, not packages: allowUnfreePredicate reads this map,
+  # and forcing pkgs there would recurse through nixpkgs.config.
+  providers = {
+    codex = { attr = "codex"; unfree = false; };
+    claude = { attr = "claude-code"; unfree = true; };
+  };
+  providerPkgs = names: map (n: pkgs.${providers.${n}.attr}) names;
+
   tools = with pkgs; [
-    codex
     t3code
     gh
     ripgrep
@@ -42,12 +49,20 @@ in
           type = lib.types.port;
           description = "t3code HTTP port, reachable over the tailnet only.";
         };
+        # the t3code wrapper always prefixes codex onto PATH, so leaving it out does not hide it
+        options.providers = lib.mkOption {
+          type = lib.types.listOf (lib.types.enum (lib.attrNames providers));
+          description = "AI CLIs this agent gets. Each needs a one-time login as the agent user.";
+        };
       }
     );
   };
 
   config = {
     environment.systemPackages = tools;
+
+    nixpkgs.config.allowUnfreePredicate =
+      pkg: lib.elem (lib.getName pkg) (lib.mapAttrsToList (_: p: p.attr) (lib.filterAttrs (_: p: p.unfree) providers));
 
     virtualisation.podman = {
       enable = true;
@@ -60,14 +75,18 @@ in
     };
 
     # agents never get sudo or the wheel group
-    users.users = lib.mapAttrs (_: _: {
+    # providers stay out of /run/current-system/sw, otherwise every agent's t3code would see them
+    users.users = lib.mapAttrs (_: u: {
       isNormalUser = true;
+      packages = providerPkgs u.providers;
       linger = true; # keeps rootless podman containers alive after logout
       openssh.authorizedKeys.keys = [
         keys.toasterBTW
         keys.bitwarden
       ];
-    }) cfg.users;
+    }) cfg.users // {
+      sem.packages = providerPkgs (lib.attrNames providers);
+    };
 
     systemd.tmpfiles.rules = lib.mapAttrsToList (n: _: "d /home/${n}/workspace 0755 ${n} users -") cfg.users;
 
@@ -90,7 +109,7 @@ in
         after = [ "network-online.target" ];
         wants = [ "network-online.target" ];
         # system profile covers tools + packages.nix; /run/wrappers carries newuidmap/newgidmap for rootless podman
-        path = [ "/run/current-system/sw" "/run/wrappers" ];
+        path = [ "/run/current-system/sw" "/run/wrappers" ] ++ providerPkgs u.providers;
         serviceConfig = {
           User = name;
           WorkingDirectory = "/home/${name}";
