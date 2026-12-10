@@ -10,6 +10,7 @@ let
 in
 {
   imports = [
+    (import ../../../common/server/backend-firewall.nix { port = 1011; })
     ./hardware-configuration.nix
     ../../../common/core/default.nix
     ../../../common/server/default.nix
@@ -61,7 +62,6 @@ in
     22
     # GoStrategy staging
     1010
-    1011
     # World Wide Bulb staging
     5010
   ];
