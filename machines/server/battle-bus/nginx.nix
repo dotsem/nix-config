@@ -62,8 +62,8 @@ in
             proxyPass = "http://${hosts.retail-row.ip}:1001/";
             proxyWebsockets = true;
           };
-          "/metrics" = {
-            proxyPass = "http://${hosts.retail-row.ip}:1001/metrics";
+          "~* ^/(api/|ws/)?metrics(/|$)" = {
+            proxyPass = "http://${hosts.retail-row.ip}:1001";
             extraConfig = ''
               allow ${hosts.lonely-lodge.ip};
               deny all;
@@ -86,8 +86,8 @@ in
             proxyPass = "http://${hosts.salty-springs.ip}:1011/";
             proxyWebsockets = true;
           };
-          "/metrics" = {
-            proxyPass = "http://${hosts.salty-springs.ip}:1011/metrics";
+          "~* ^/(api/|ws/)?metrics(/|$)" = {
+            proxyPass = "http://${hosts.salty-springs.ip}:1011";
             extraConfig = ''
               allow ${hosts.lonely-lodge.ip};
               deny all;

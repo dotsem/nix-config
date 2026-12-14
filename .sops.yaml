@@ -31,26 +31,46 @@ keys:
   - &server_tilted "age1zgya09rnw5sfa88g5074tn9u9whc3mn2qg6wu63jj87hcy64da5suncr32"
 
 creation_rules:
-  - path_regex: machines/server/retail-row/secrets\.yaml$
+  - path_regex: machines/server/lonely-lodge/logging/issuer/secrets\.yaml$
+    key_groups:
+      - age: [*user_sem, *user_bitwarden]
+
+  - path_regex: machines/server/lonely-lodge/logging/backend/secrets\.yaml$
+    key_groups:
+      - age: [*user_sem, *user_bitwarden, *server_lonely]
+
+  - path_regex: machines/server/adguard-home-zp/logging/secrets\.yaml$
+    key_groups:
+      - age: [*user_sem, *user_bitwarden, *server_adguard_zp]
+
+  - path_regex: machines/server/battle-bus-sd/logging/secrets\.yaml$
+    key_groups:
+      - age: [*user_sem, *user_bitwarden, *server_battle_sd]
+
+  - path_regex: machines/server/retail-row/(logging/)?secrets\.yaml$
     key_groups:
       - age:
           - *user_sem
           - *user_bitwarden
           - *server_retail
 
-  - path_regex: machines/server/lonely-lodge/secrets\.yaml$
+  - path_regex: machines/server/lonely-lodge/(logging/)?secrets\.yaml$
     key_groups:
       - age:
           - *user_sem
           - *user_bitwarden
           - *server_lonely
 
-  - path_regex: machines/server/lobby/secrets\.yaml$
+  - path_regex: machines/server/lobby/(logging/)?secrets\.yaml$
     key_groups:
       - age:
           - *user_sem
           - *user_bitwarden
           - *server_lobby
+
+  - path_regex: machines/server/battle-bus/logging/secrets\.yaml$
+    key_groups:
+      - age: [*user_sem, *user_bitwarden, *server_battle]
 
   - path_regex: machines/server/battle-bus/secrets\.yaml$
     key_groups:
@@ -60,12 +80,16 @@ creation_rules:
           - *server_battle
           - *server_battle_sd
 
-  - path_regex: machines/server/greasy-grove/secrets\.yaml$
+  - path_regex: machines/server/greasy-grove/(logging/)?secrets\.yaml$
     key_groups:
       - age:
           - *user_sem
           - *user_bitwarden
           - *server_greasy
+
+  - path_regex: machines/server/adguard-home/logging/secrets\.yaml$
+    key_groups:
+      - age: [*user_sem, *user_bitwarden, *server_adguard]
 
   - path_regex: machines/server/adguard-home/secrets\.yaml$
     key_groups:
@@ -75,28 +99,28 @@ creation_rules:
           - *server_adguard
           - *server_adguard_zp
 
-  - path_regex: machines/server/tailscale/secrets\.yaml$
+  - path_regex: machines/server/tailscale/(logging/)?secrets\.yaml$
     key_groups:
       - age:
           - *user_sem
           - *user_bitwarden
           - *server_tailscale
 
-  - path_regex: machines/server/risky-reels/secrets\.yaml$
+  - path_regex: machines/server/risky-reels/(logging/)?secrets\.yaml$
     key_groups:
       - age:
           - *user_sem
           - *user_bitwarden
           - *server_risky
 
-  - path_regex: machines/server/salty-springs/secrets\.yaml$
+  - path_regex: machines/server/salty-springs/(logging/)?secrets\.yaml$
     key_groups:
       - age:
           - *user_sem
           - *user_bitwarden
           - *server_salty
 
-  - path_regex: machines/server/the-vault/secrets\.yaml$
+  - path_regex: machines/server/the-vault/(logging/)?secrets\.yaml$
     key_groups:
       - age:
           - *user_sem

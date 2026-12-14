@@ -8,6 +8,7 @@
 }:
 {
   imports = [
+    ./logging-gateway.nix
     (modulesPath + "/virtualisation/proxmox-lxc.nix")
     ../../../common/core/default.nix
     ../../../common/server/default.nix
@@ -63,6 +64,8 @@
     ];
     wantedBy = [ "multi-user.target" ];
     restartTriggers = [
+      config.environment.etc."logging/backend-ca.pem".source
+      config.environment.etc."logging/loki.pem".source
       config.environment.etc."logging/docker-compose.yml".source
       config.environment.etc."logging/loki-config.yaml".source
       config.environment.etc."logging/prometheus.yml".source
@@ -102,13 +105,5 @@
     };
   };
 
-  # Open ports for Loki (3100), Grafana (3000), and Prometheus (9090)
-  networking.firewall.allowedTCPPorts = [
-    3000
-    3100
-    9090
-  ];
-
-  # LXC specific adjustment if needed (hostname usually inherited, but explicit is better)
-  # networking.useDHCP = lib.mkDefault true;
+  networking.firewall.allowedTCPPorts = [ 3000 3100 ];
 }
