@@ -41,7 +41,7 @@ jobs:
     steps:
       # credentials stay persisted: this is the one job that pushes, and it uploads no artifacts
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1 # zizmor: ignore[artipacked]
-      - uses: DeterminateSystems/determinate-nix-action@4b040423529d49b1a19ba918742e0aa9aa95031a # v3.24.3
+      - uses: DeterminateSystems/determinate-nix-action@d807decd753207f0fad037e6bef17ded35c92b04 # v3.24.5
       - name: update, evaluate all hosts, open PR
         run: |
           git config user.name "github-actions[bot]"
