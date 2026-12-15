@@ -12,6 +12,9 @@ contactPoints:
           # ntfy templates the grafana json body (ntfy >= 2.11)
           url: "http://lobby.home:8090/alerts?tpl=yes&t={{.title}}&m={{.message}}"
           httpMethod: POST
+          authorization_scheme: Bearer
+        secureSettings:
+          authorization_credentials: $NTFY_TOKEN
 
 # replaces the default policy tree, so every grafana alert goes to ntfy
 policies:
