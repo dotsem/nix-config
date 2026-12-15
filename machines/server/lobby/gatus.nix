@@ -262,6 +262,8 @@ in
 {
   systemd.services = lib.mapAttrs (name: cfg: mkGatusService cfg) instances;
 
+  sops.templates."ntfy-publisher-env".restartUnits = map (n: "${n}.service") (lib.attrNames instances);
+
   networking.firewall.allowedTCPPorts = [
     4000
     4001

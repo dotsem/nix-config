@@ -14,6 +14,7 @@
   };
 
   # ntfy reconciles users, acl and tokens from these on every start
+  sops.templates."ntfy-env".restartUnits = [ "ntfy-sh.service" ];
   sops.templates."ntfy-env".content = ''
     NTFY_AUTH_USERS='sem:${config.sops.placeholder.ntfy_sem_hash}:admin,publisher:${config.sops.placeholder.ntfy_publisher_hash}:user'
     NTFY_AUTH_ACCESS='publisher:alerts:wo'
