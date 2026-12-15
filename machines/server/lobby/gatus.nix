@@ -45,6 +45,7 @@ let
             url = "http://127.0.0.1:8090";
             topic = "alerts";
             priority = 4;
+            token = "\${NTFY_TOKEN}";
           };
         };
         inherit endpoints;
@@ -66,6 +67,7 @@ let
         Group = name;
         Restart = "on-failure";
         ExecStart = "${pkgs.gatus}/bin/gatus";
+        EnvironmentFile = config.sops.templates."ntfy-publisher-env".path;
         StateDirectory = name;
         SyslogIdentifier = name;
         AmbientCapabilities = "CAP_NET_RAW";
@@ -259,6 +261,8 @@ let
 in
 {
   systemd.services = lib.mapAttrs (name: cfg: mkGatusService cfg) instances;
+
+  sops.templates."ntfy-publisher-env".restartUnits = map (n: "${n}.service") (lib.attrNames instances);
 
   networking.firewall.allowedTCPPorts = [
     4000

@@ -55,12 +55,18 @@
 
   # System Auditing (disabled in containers as they lack kernel access)
   security.auditd.enable = lib.mkIf (!config.boot.isContainer) true;
+  # alloy (DynamicUser) reads the log through this group, see monitoring.nix
+  security.auditd.settings.log_group = lib.mkIf (!config.boot.isContainer) "adm";
   security.audit = lib.mkIf (!config.boot.isContainer) {
     enable = true;
     rules = [
       "-w /etc/passwd -p wa -k passwd_changes"
       "-w /etc/shadow -p wa -k shadow_changes"
       "-w /etc/sudoers -p wa -k sudoers_changes"
+      # reads are noisy for pam helpers, so alerts exclude them by exe (see grafana audit.yml)
+      "-w /etc/shadow -p r -k shadow_read"
+      # doubles as the sops age key (sops.age.sshKeyPaths)
+      "-w /etc/ssh/ssh_host_ed25519_key -p r -k ssh_key_read"
     ];
   };
 

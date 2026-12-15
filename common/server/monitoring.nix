@@ -5,6 +5,7 @@
 }:
 let
   docker = config.virtualisation.docker.enable;
+  audit = config.security.auditd.enable;
 in
 {
   # System metrics exporter for Prometheus
@@ -18,7 +19,8 @@ in
   # Shipping logs to Loki on lonely-lodge. Alloy replaces promtail, which was removed in 26.05 (EOL).
   services.alloy.enable = true;
   # unit uses DynamicUser, so docker socket access goes via supplementary group
-  systemd.services.alloy.serviceConfig.SupplementaryGroups = lib.mkIf docker [ "docker" ];
+  systemd.services.alloy.serviceConfig.SupplementaryGroups =
+    lib.optional docker "docker" ++ lib.optional audit "adm";
 
   environment.etc."alloy/config.alloy".text = ''
     loki.write "default" {
@@ -43,6 +45,17 @@ in
         host = "${config.networking.hostName}",
       }
       forward_to    = [loki.write.default.receiver]
+    }
+  ''
+  + lib.optionalString audit ''
+
+    loki.source.file "audit" {
+      targets    = [{
+        __path__ = "/var/log/audit/audit.log",
+        job      = "auditd",
+        host     = "${config.networking.hostName}",
+      }]
+      forward_to = [loki.write.default.receiver]
     }
   ''
   + lib.optionalString docker ''
