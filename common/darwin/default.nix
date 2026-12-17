@@ -1,0 +1,34 @@
+{ config, pkgs, ... }: {
+  imports = [
+    ../core/vars.nix
+    ./packages.nix
+    ./homebrew.nix
+    ./defaults.nix
+  ];
+
+  nixpkgs.config.allowUnfree = true;
+
+  # assumes the official nix installer; determinate nix owns nix.conf and would need nix.enable = false
+  nix.settings = {
+    experimental-features = [ "nix-command" "flakes" ];
+    trusted-users = [ "root" "@admin" ];
+  };
+  nix.gc = {
+    automatic = true;
+    interval = { Weekday = 0; Hour = 3; Minute = 0; };
+    options = "--delete-older-than 7d";
+  };
+  # auto-optimise-store corrupts the store on macos, the scheduled optimiser is the safe variant
+  nix.optimise.automatic = true;
+
+  system.primaryUser = config.custom.username;
+  # the admin account can't be in users.knownUsers, so nix-darwin won't set its shell: run chsh once
+  users.users.${config.custom.username}.home = "/Users/${config.custom.username}";
+
+  programs.fish.enable = true;
+  programs.direnv.enable = true;
+
+  security.pam.services.sudo_local.touchIdAuth = true;
+
+  system.stateVersion = 6;
+}

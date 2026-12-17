@@ -85,6 +85,10 @@ salty-springs: (rebuild "salty-springs" env_var("SALTY_SPRINGS_IP"))
 the-vault:    (rebuild "the-vault"    env_var("THE_VAULT_IP"))
 tilted-towers: (rebuild "tilted-towers" env_var("TILTED_TOWERS_IP"))
 
+# Switch the local mac; nix run also covers the first install, before darwin-rebuild exists
+macNbolognaise:
+    sudo nix run github:nix-darwin/nix-darwin/master#darwin-rebuild -- switch --flake .#macNbolognaise
+
 # Prepare target configuration for initial fast bootstrap (essential apps only)
 bootstrap-prep:
     ./scripts/toggle-profile.sh disable
