@@ -27,6 +27,11 @@
 
     sops-nix.url = "github:Mic92/sops-nix";
     sops-nix.inputs.nixpkgs.follows = "nixpkgs";
+
+    nix-darwin.url = "github:nix-darwin/nix-darwin/master";
+    nix-darwin.inputs.nixpkgs.follows = "nixpkgs";
+
+    nix-homebrew.url = "github:zhaofengli/nix-homebrew";
   };
 
   outputs =
@@ -39,6 +44,7 @@
       noctalia-greeter,
       disko,
       sops-nix,
+      nix-darwin,
       ...
     }@inputs:
     let
@@ -182,6 +188,16 @@
           ./machines/server/lxc-template/configuration.nix
           { custom.server.description = "Base Proxmox NixOS LXC Template"; }
         ];
+      };
+
+      darwinConfigurations = {
+        macNbolognaise = nix-darwin.lib.darwinSystem {
+          specialArgs = { inherit inputs; };
+          modules = [
+            ./common/darwin
+            ./machines/darwin/macNbolognaise/configuration.nix
+          ];
+        };
       };
 
       packages.x86_64-linux = {

@@ -1,17 +1,8 @@
 { config, pkgs, ... }:
 {
-  environment.systemPackages = with pkgs; [
-    git
-    vim
-    wget
-    curl
-    btop
+  environment.systemPackages = (import ../../lib/packages/core.nix pkgs) ++ (with pkgs; [
     nettools
     pciutils
     usbutils
-    unzip
-    zip
-    fastfetch
-    tmux
-  ];
+  ]);
 }

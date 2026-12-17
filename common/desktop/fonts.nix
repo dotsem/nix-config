@@ -1,12 +1,6 @@
 { config, pkgs, ... }: {
   fonts = {
-    packages = with pkgs; [
-      fira-code
-      jetbrains-mono
-      nerd-fonts.fira-code
-      nerd-fonts.jetbrains-mono
-      material-symbols
-    ];
+    packages = import ../../lib/packages/fonts.nix pkgs;
 
     fontconfig = {
       enable = true;
