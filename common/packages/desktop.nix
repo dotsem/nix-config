@@ -21,7 +21,6 @@
       alacritty
       mousepad
       vscode
-      antigravity-ide
       zed-editor
 
       # desktop utilities & file managers
