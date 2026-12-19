@@ -5,6 +5,7 @@
     ./homebrew.nix
     ./defaults.nix
     ./omniwm.nix
+    ./keyboard-layout.nix
   ];
 
   nixpkgs.config.allowUnfree = true;
