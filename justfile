@@ -86,8 +86,8 @@ the-vault:    (rebuild "the-vault"    env_var("THE_VAULT_IP"))
 tilted-towers: (rebuild "tilted-towers" env_var("TILTED_TOWERS_IP"))
 
 # Switch the local mac; nix run also covers the first install, before darwin-rebuild exists
-macNbolognaise:
-    sudo nix run github:nix-darwin/nix-darwin/master#darwin-rebuild -- switch --flake .#macNbolognaise
+mac:
+    sudo nix --extra-experimental-features "nix-command flakes" run github:nix-darwin/nix-darwin/master#darwin-rebuild -- switch --flake .#macNbolognaise
 
 # Prepare target configuration for initial fast bootstrap (essential apps only)
 bootstrap-prep:
