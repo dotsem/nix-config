@@ -29,6 +29,8 @@
   users.users.${config.custom.username}.home = "/Users/${config.custom.username}";
 
   programs.fish.enable = true;
+  # registers fish in /etc/shells, without it chsh refuses it as non-standard
+  environment.shells = [ pkgs.fish ];
   programs.direnv.enable = true;
 
   security.pam.services.sudo_local.touchIdAuth = true;
