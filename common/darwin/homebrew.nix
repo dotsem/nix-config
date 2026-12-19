@@ -5,6 +5,8 @@
   nix-homebrew = {
     enable = true;
     user = config.custom.username;
+    # adopt a brew that was installed by hand before nix-darwin
+    autoMigrate = true;
   };
 
   # GUI apps come from casks: nixpkgs .app bundles miss spotlight indexing and macos permission prompts
