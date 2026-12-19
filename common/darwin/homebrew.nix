@@ -14,7 +14,6 @@
     enable = true;
     onActivation.cleanup = "uninstall";
     casks = [
-      "kitty"
       "brave-browser"
       "zen"
       "visual-studio-code"

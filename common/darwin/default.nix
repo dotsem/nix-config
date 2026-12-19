@@ -4,6 +4,7 @@
     ./packages.nix
     ./homebrew.nix
     ./defaults.nix
+    ./omniwm.nix
   ];
 
   nixpkgs.config.allowUnfree = true;
