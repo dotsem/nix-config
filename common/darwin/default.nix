@@ -6,6 +6,7 @@
     ./defaults.nix
     ./omniwm.nix
     ./keyboard-layout.nix
+    ./dotfiles-setup.nix
   ];
 
   nixpkgs.config.allowUnfree = true;
