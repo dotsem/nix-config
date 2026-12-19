@@ -12,6 +12,18 @@
       AppleInterfaceStyle = "Dark";
       KeyRepeat = 2;
       InitialKeyRepeat = 15;
+      # held keys repeat instead of opening the accent popup
+      ApplePressAndHoldEnabled = false;
+      # tab through all controls; 3 is the pre-sonoma value
+      AppleKeyboardUIMode = 2;
+    };
+    # karabiner swaps ctrl and fn, so a stray fn tap would open the emoji picker; needs a restart
+    hitoolbox.AppleFnUsageType = "Do Nothing";
+    trackpad = {
+      Clicking = true;
+      TrackpadRightClick = true;
+      # moves the macos swipe gestures to four fingers, matching niri
+      TrackpadThreeFingerDrag = true;
     };
   };
 }

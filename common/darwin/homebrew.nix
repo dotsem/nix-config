@@ -14,6 +14,7 @@
     enable = true;
     onActivation.cleanup = "uninstall";
     casks = [
+      "karabiner-elements"
       "brave-browser"
       "zen"
       "visual-studio-code"
