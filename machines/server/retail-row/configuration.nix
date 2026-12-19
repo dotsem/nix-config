@@ -10,6 +10,7 @@ let
 in
 {
   imports = [
+    ../../../common/server/app-deploy.nix
     ./hardware-configuration.nix
     ../../../common/core/default.nix
     ../../../common/server/default.nix
@@ -37,10 +38,13 @@ in
 
   # Enable SSH
   services.openssh.enable = true;
-  users.users.sem.openssh.authorizedKeys.keys = [
-    keys.production-wwb
-    keys.production-gostrategy
-  ];
+  appDeploy.keys = {
+    wwb = keys.production-wwb;
+    gostrategy = keys.production-gostrategy;
+  };
+
+  # rootless port publishing must reach the existing GoStrategy ingress ports
+  boot.kernel.sysctl."net.ipv4.ip_unprivileged_port_start" = 1000;
 
   # Disk configuration (overriding disko-config.nix default)
   disko.devices.disk.main.device = "/dev/sda";
