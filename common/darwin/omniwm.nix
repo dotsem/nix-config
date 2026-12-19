@@ -1,9 +1,8 @@
-{ pkgs, ... }: {
-  # puts OmniWM.app in /Applications/Nix Apps and omniwmctl on PATH
-  environment.systemPackages = [ pkgs.omniwm ];
-
+{
+  # the app itself comes from the "omniwm" cask (homebrew.nix): a fixed /Applications path
+  # keeps the accessibility grant across updates, a /nix/store path would reset it each time
   launchd.user.agents.omniwm.serviceConfig = {
-    ProgramArguments = [ "${pkgs.omniwm}/bin/OmniWM" ];
+    ProgramArguments = [ "/Applications/OmniWM.app/Contents/MacOS/OmniWM" ];
     RunAtLoad = true;
     KeepAlive = true;
   };

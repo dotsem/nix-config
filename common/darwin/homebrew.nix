@@ -15,6 +15,8 @@
     onActivation.cleanup = "uninstall";
     casks = [
       "karabiner-elements"
+      # self-updating, so its settings.luau schema can move ahead of the dotfiles config
+      "omniwm"
       "brave-browser"
       "zen"
       "visual-studio-code"
