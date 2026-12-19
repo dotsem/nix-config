@@ -8,6 +8,7 @@
       ssh-to-age
       # the homebrew cask is disabled upstream
       alacritty
+      just
     ]);
 
   fonts.packages = import ../../lib/packages/fonts.nix pkgs;
