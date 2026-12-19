@@ -22,9 +22,11 @@
     trackpad = {
       Clicking = true;
       TrackpadRightClick = true;
-      # moves the macos swipe gestures to four fingers, matching niri
-      TrackpadThreeFingerDrag = true;
-      # four-finger swipes belong to omniwm (columns + overview, like niri)
+      # three- and four-finger swipes belong to omniwm (columns, workspaces, overview, like niri);
+      # three-finger drag would fight over the same fingers
+      TrackpadThreeFingerDrag = false;
+      TrackpadThreeFingerHorizSwipeGesture = 0;
+      TrackpadThreeFingerVertSwipeGesture = 0;
       TrackpadFourFingerHorizSwipeGesture = 0;
       TrackpadFourFingerVertSwipeGesture = 0;
     };
