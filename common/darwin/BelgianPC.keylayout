@@ -1,5 +1,6 @@
 <?xml version="1.1" encoding="UTF-8"?>
 <!DOCTYPE keyboard SYSTEM "file://localhost/System/Library/DTDs/KeyboardLayout.dtd">
+<!-- macos silently maps named entities (amp, quot, apos, lt, gt) to nothing: use numeric refs only -->
 <keyboard group="126" id="-24601" name="Belgian PC" maxout="1">
   <layouts><layout first="0" last="17" mapSet="pc" modifiers="mods"/></layouts>
   <modifierMap id="mods" defaultIndex="0">
@@ -29,10 +30,10 @@
       <key code="15" output="r"/>
       <key code="16" action="c0079"/>
       <key code="17" output="t"/>
-      <key code="18" output="&amp;"/>
+      <key code="18" output="&#x0026;"/>
       <key code="19" output="é"/>
-      <key code="20" output="&quot;"/>
-      <key code="21" output="&apos;"/>
+      <key code="20" output="&#x0022;"/>
+      <key code="21" output="&#x0027;"/>
       <key code="22" output="§"/>
       <key code="23" output="("/>
       <key code="24" output="-"/>
@@ -61,7 +62,7 @@
       <key code="47" output=":"/>
       <key code="48" output="&#x0009;"/>
       <key code="49" action="c0020"/>
-      <key code="50" output="&lt;"/>
+      <key code="50" output="&#x003C;"/>
       <key code="51" output="&#x0008;"/>
       <key code="53" output="&#x001B;"/>
       <key code="65" output="."/>
@@ -156,7 +157,7 @@
       <key code="47" output="/"/>
       <key code="48" output="&#x0009;"/>
       <key code="49" action="c0020"/>
-      <key code="50" output="&gt;"/>
+      <key code="50" output="&#x003E;"/>
       <key code="51" output="&#x0008;"/>
       <key code="53" output="&#x001B;"/>
       <key code="65" output="."/>
@@ -311,7 +312,7 @@
       <key code="47" output=":"/>
       <key code="48" output="&#x0009;"/>
       <key code="49" action="c0020"/>
-      <key code="50" output="&lt;"/>
+      <key code="50" output="&#x003C;"/>
       <key code="51" output="&#x0008;"/>
       <key code="53" output="&#x001B;"/>
       <key code="65" output="."/>
@@ -374,10 +375,10 @@
       <key code="15" output="&#x0012;"/>
       <key code="16" output="&#x0019;"/>
       <key code="17" output="&#x0014;"/>
-      <key code="18" output="&amp;"/>
+      <key code="18" output="&#x0026;"/>
       <key code="19" output="é"/>
-      <key code="20" output="&quot;"/>
-      <key code="21" output="&apos;"/>
+      <key code="20" output="&#x0022;"/>
+      <key code="21" output="&#x0027;"/>
       <key code="22" output="§"/>
       <key code="23" output="("/>
       <key code="24" output="-"/>
@@ -406,7 +407,7 @@
       <key code="47" output=":"/>
       <key code="48" output="&#x0009;"/>
       <key code="49" action="c0020"/>
-      <key code="50" output="&lt;"/>
+      <key code="50" output="&#x003C;"/>
       <key code="51" output="&#x0008;"/>
       <key code="53" output="&#x001B;"/>
       <key code="65" output="."/>
