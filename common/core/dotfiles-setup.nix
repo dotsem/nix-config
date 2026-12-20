@@ -1,6 +1,7 @@
 { config, pkgs, lib, ... }:
 let
   sync = import ../../lib/dotfiles-sync.nix { inherit pkgs; url = config.custom.dotfilesUrl; };
+  progDirs = import ../../lib/prog-dirs.nix lib;
 in
 {
   systemd.user.services.dotfiles-setup = {
@@ -17,7 +18,7 @@ in
       mkdir -p $HOME/.config
       ${lib.optionalString config.custom.isDesktop ''
         mkdir -p $HOME/Downloads $HOME/Documents $HOME/Desktop $HOME/Music $HOME/Pictures $HOME/Videos
-        mkdir -p $HOME/prog/{c,c++,csharp,di,flutter,go,web,java,linux-web-services,php,python,rust,shell,sin}
+        mkdir -p ${progDirs}
       ''}
 
       # first boot only: user units can't order on network-online.target, so wait for dns here
