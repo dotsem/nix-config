@@ -3,6 +3,7 @@
     ../core/vars.nix
     ./packages.nix
     ./homebrew.nix
+    ./apps.nix
     ./defaults.nix
     ./omniwm.nix
     ./keyboard-layout.nix

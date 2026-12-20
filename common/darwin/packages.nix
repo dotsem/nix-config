@@ -6,9 +6,10 @@
       sops
       age
       ssh-to-age
-      # the homebrew cask is disabled upstream
-      alacritty
       just
+      # ios builds additionally need xcode and cocoapods, which nix doesn't provide
+      flutter
+      android-tools
     ]);
 
   fonts.packages = import ../../lib/packages/fonts.nix pkgs;
