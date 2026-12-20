@@ -12,7 +12,7 @@
     };
     gitEmail = lib.mkOption {
       type = lib.types.str;
-      default = "sem.van.broekhoven@gmail.com";
+      default = "144097969+dotsem@users.noreply.github.com";
       description = "Global Git email address";
     };
     dotfilesUrl = lib.mkOption {

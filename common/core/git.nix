@@ -1,11 +1,6 @@
-{ config, pkgs, ... }: {
+{ config, ... }: {
   programs.git = {
     enable = true;
-    config = {
-      user.name = config.custom.gitName;
-      user.email = config.custom.gitEmail;
-      pull.rebase = false;
-      init.defaultBranch = "main";
-    };
+    config = import ../../lib/git-config.nix config.custom;
   };
 }
