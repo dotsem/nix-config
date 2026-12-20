@@ -31,6 +31,9 @@
   users.users.${config.custom.username}.home = "/Users/${config.custom.username}";
 
   programs.fish.enable = true;
+  # translate the nix environment to fish at build time; the default (foreign-env) spawns bash
+  # on every shell start (~240ms)
+  programs.fish.useBabelfish = true;
   # registers fish in /etc/shells, without it chsh refuses it as non-standard
   environment.shells = [ pkgs.fish ];
   programs.direnv.enable = true;

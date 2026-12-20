@@ -3,7 +3,6 @@ pkgs: with pkgs; [
   # shell & terminal
   starship
   zoxide
-  fnm
   atuin
   sccache
 
@@ -89,7 +88,6 @@ pkgs: with pkgs; [
   php.packages.composer
   dotnet-sdk
   jdk21
-  mise
   claude-code
   azure-functions-core-tools
 ]
