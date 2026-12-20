@@ -75,6 +75,7 @@ pkgs: with pkgs; [
   cmake
   ninja
   ccache
+  clang-tools
 
   # languages & runtimes
   go
