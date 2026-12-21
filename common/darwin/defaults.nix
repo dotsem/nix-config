@@ -1,4 +1,6 @@
 { config, ... }: {
+  power.sleep.display = 5;
+
   system.defaults = {
     dock = {
       autohide = true;
