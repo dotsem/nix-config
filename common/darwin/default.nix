@@ -7,7 +7,6 @@
     ./defaults.nix
     ./omniwm.nix
     ./keyboard-layout.nix
-    ./git.nix
     ./dotfiles-setup.nix
   ];
 
