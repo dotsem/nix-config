@@ -17,7 +17,6 @@
       # tab through all controls; 3 is the pre-sonoma value
       AppleKeyboardUIMode = 2;
     };
-    # karabiner swaps ctrl and fn, so a stray fn tap would open the emoji picker; needs a restart
     hitoolbox.AppleFnUsageType = "Do Nothing";
     trackpad = {
       Clicking = true;

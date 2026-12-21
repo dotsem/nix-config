@@ -28,8 +28,7 @@ in
       # don't flip back to Belgian per app/document
       AppleGlobalTextInputProperties.TextInputGlobalPropertyPerContextInput = false;
     };
-    # 60/61: previous/next input source (ctrl+space, ctrl+option+space). ctrl sits bottom-left
-    # after the karabiner swap, so these fire by accident. Replaces the whole hotkey dict.
+    # 60/61: previous/next input source.
     "com.apple.symbolichotkeys".AppleSymbolicHotKeys = {
       "60".enabled = false;
       "61".enabled = false;
