@@ -1,4 +1,4 @@
-{
+{ config, ... }: {
   system.defaults = {
     dock = {
       autohide = true;
@@ -16,11 +16,16 @@
       ApplePressAndHoldEnabled = false;
       # tab through all controls; 3 is the pre-sonoma value
       AppleKeyboardUIMode = 2;
+      "com.apple.trackpad.forceClick" = false;
     };
     hitoolbox.AppleFnUsageType = "Do Nothing";
     trackpad = {
       Clicking = true;
       TrackpadRightClick = true;
+      # pc habit: pressing the bottom-right corner is a right click (see activation below)
+      TrackpadCornerSecondaryClick = 2;
+      # one click depth instead of click + a firmer "force click" for look up/preview
+      ForceSuppressed = true;
       # three- and four-finger swipes belong to omniwm (columns, workspaces, overview, like niri);
       # three-finger drag would fight over the same fingers
       TrackpadThreeFingerDrag = false;
@@ -30,4 +35,11 @@
       TrackpadFourFingerVertSwipeGesture = 0;
     };
   };
+
+  # The corner click also needs this per-host key, which system.defaults can't write, and
+  # trackpad prefs are only read at login unless activateSettings pokes the driver.
+  system.activationScripts.postActivation.text = ''
+    sudo -u ${config.custom.username} defaults -currentHost write -g com.apple.trackpad.trackpadCornerClickBehavior -int 1
+    sudo -u ${config.custom.username} /System/Library/PrivateFrameworks/SystemAdministration.framework/Resources/activateSettings -u
+  '';
 }
