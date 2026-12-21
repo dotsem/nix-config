@@ -67,6 +67,7 @@ pkgs: with pkgs; [
   sqlite
   sqlc
   uv
+  lazygit
   copier
 
   # build toolchains
