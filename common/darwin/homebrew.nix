@@ -13,9 +13,6 @@
   homebrew = {
     enable = true;
     onActivation.cleanup = "uninstall";
-    # C libraries for builds outside nix: apple clang, cmake and pkg-config search /opt/homebrew,
-    # never the nix store
-    brews = [ "freetype" ];
     # mac-only system tools; apps shared with linux are in lib/packages/apps.nix
     casks = [
       "karabiner-elements"
