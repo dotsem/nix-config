@@ -6,6 +6,7 @@
     ./apps.nix
     ./defaults.nix
     ./omniwm.nix
+    ./middleclick.nix
     ./keyboard-layout.nix
     ./dotfiles-setup.nix
   ];
