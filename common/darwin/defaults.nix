@@ -8,6 +8,7 @@
     };
     finder = {
       AppleShowAllExtensions = true;
+      AppleShowAllFiles = true;
       FXPreferredViewStyle = "clmv";
     };
     NSGlobalDomain = {
