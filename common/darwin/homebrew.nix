@@ -20,6 +20,7 @@
       "omniwm"
       "middleclick"
       "google-drive"
+      "codex"
     ];
   };
 }
