@@ -29,8 +29,8 @@
       TrackpadCornerSecondaryClick = 2;
       # one click depth instead of click + a firmer "force click" for look up/preview
       ForceSuppressed = true;
-      FirstClickThreshold = 2;
-      SecondClickThreshold = 2;
+      FirstClickThreshold = 1;
+      SecondClickThreshold = 1;
       # three- and four-finger swipes belong to omniwm (columns, workspaces, overview, like niri);
       # three-finger drag would fight over the same fingers
       TrackpadThreeFingerDrag = false;
