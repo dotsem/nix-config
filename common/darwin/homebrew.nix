@@ -19,6 +19,7 @@
       # self-updating, so its settings.luau schema can move ahead of the dotfiles config
       "omniwm"
       "middleclick"
+      "google-drive"
     ];
   };
 }
