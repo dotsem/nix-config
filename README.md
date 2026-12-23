@@ -36,7 +36,6 @@ This repository uses NixOS 26.05 and the following declarative tools:
 ├── scripts/               # Operational automation scripts (devshell setup, profile toggle, git hooks)
 │   └── env-catcher/       # Secret & .env discovery and backup utility ([README](scripts/env-catcher/README.md))
 ├── flake.nix              # Main flake entrypoint defining nixosConfigurations
-├── hosts.env              # Environment variable bridge for Just runner recipes
 └── .sops.yaml             # SOPS recipient key mapping and encryption scope rules
 ```
 
@@ -84,7 +83,7 @@ just setup-dev
 ```
 
 > [!IMPORTANT]
-> Git does not run repository-tracked hooks automatically after cloning. You must run `just setup-hooks` once per cloned instance to activate automatic secret encryption and host verification guards via Lefthook.
+> Git does not run repository-tracked hooks automatically after cloning. You must run `just setup-hooks` once per cloned instance to activate automatic secret encryption via Lefthook.
 
 ### Secret Management & Pre-commit Hooks
 
@@ -97,31 +96,30 @@ SOPS secret files (`machines/**/secrets.yaml`) are automatically protected by Le
   # Encrypt all unencrypted secret files across the repository
   just encrypt-secrets
 
-  # Verify all secret files are safely encrypted
-  just check-secrets
-
   # Manually configure/re-link Git hooks
   just setup-hooks
   ```
 
 ### Target Rebuilds & Deployments
 
-Host IPs are declared in `lib/hosts.nix` and bridged via `hosts.env`. Execute remote rebuilds through `just`:
+`just rebuild` reads host IPs straight from `lib/hosts.nix`. Run `just` to list every recipe:
 
 ```bash
 # Rebuild specific server targets
-just adguard-home
+just adguard-home     # both nodes, one after the other
+just adguard-home-zp  # a single node
 just lobby
 just lonely-lodge
 just retail-row
 just tailscale
 
-# Rebuild all server targets sequentially or in parallel
+# Rebuild all server targets in parallel, or one at a time
 just rebuild-all
-just rebuild-all --parallel
+just --jobs 1 rebuild-all
 
-# Rebuild a custom target host
-just rebuild <host> <target-ip>
+# Rebuild any host, optionally with another action or IP
+just rebuild <host>
+just rebuild <host> boot --ip <target-ip>
 ```
 
 ### Initial Node Installation (Bootstrap)

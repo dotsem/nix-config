@@ -2,12 +2,12 @@
 # Machines without fixed IPs are not listed here.
 {
   # proxmox hosts
-  reboot-van = { ip = "192.168.10.10"; domain = "reboot-van.home"; prefixLength = 24; gateway = "192.168.10.1"; }; # ch-ignore
-  supply-drop  = { ip = "192.168.10.11"; domain = "supply-drop.home"; prefixLength = 24; gateway = "192.168.10.1"; }; # ch-ignore
-  zero-point = { ip = "192.168.10.12"; domain = "zero-point.home"; prefixLength = 24; gateway = "192.168.10.1"; }; # ch-ignore
+  reboot-van = { ip = "192.168.10.10"; domain = "reboot-van.home"; prefixLength = 24; gateway = "192.168.10.1"; };
+  supply-drop  = { ip = "192.168.10.11"; domain = "supply-drop.home"; prefixLength = 24; gateway = "192.168.10.1"; };
+  zero-point = { ip = "192.168.10.12"; domain = "zero-point.home"; prefixLength = 24; gateway = "192.168.10.1"; };
   
   # vms & lxc'
-  flush-factory = { ip = "192.168.10.1"; domain = "flush-factory.home"; }; # is router lol # ch-ignore
+  flush-factory = { ip = "192.168.10.1"; domain = "flush-factory.home"; }; # is router lol
   adguard-home = { ip = "192.168.10.100"; domain = "adguard-home.home"; prefixLength = 24; gateway = "192.168.10.1"; };
   adguard-home-zp = { ip = "192.168.10.150"; domain = "adguard-home-zp.home"; prefixLength = 24; gateway = "192.168.10.1"; };
 
@@ -24,8 +24,8 @@
   tilted-towers = { ip = "192.168.10.112"; domain = "tilted-towers.home"; prefixLength = 24; gateway = "192.168.10.1"; };
 
   # network hardware
-  netgear-switch = { ip = "192.168.0.9"; }; # ch-ignore
+  netgear-switch = { ip = "192.168.0.9"; };
 
   # other
-  nasapc = { ip = "192.168.10.20"; }; # ch-ignore
+  nasapc = { ip = "192.168.10.20"; };
 }
