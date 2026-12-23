@@ -29,9 +29,14 @@ in
       AppleGlobalTextInputProperties.TextInputGlobalPropertyPerContextInput = false;
     };
     # 60/61: previous/next input source.
+    # 79-82: ctrl+left/right (and with shift) switch spaces, which would swallow word movement in terminals.
     "com.apple.symbolichotkeys".AppleSymbolicHotKeys = {
       "60".enabled = false;
       "61".enabled = false;
+      "79".enabled = false;
+      "80".enabled = false;
+      "81".enabled = false;
+      "82".enabled = false;
     };
   };
 }
