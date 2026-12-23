@@ -7,6 +7,7 @@
     ./defaults.nix
     ./omniwm.nix
     ./middleclick.nix
+    ./linearmouse.nix
     ./keyboard-layout.nix
     ./dotfiles-setup.nix
   ];
