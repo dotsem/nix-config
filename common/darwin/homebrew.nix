@@ -22,6 +22,7 @@
       "linearmouse"
       "google-drive"
       "codex"
+      "t3-code"
     ];
   };
 }
