@@ -23,6 +23,15 @@ rebuild-all: adguard-home battle-bus greasy-grove lobby lonely-lodge retail-row 
 mac:
     sudo nix --extra-experimental-features "nix-command flakes" run github:nix-darwin/nix-darwin/master#darwin-rebuild -- switch --flake .#macNbolognaise
 
+# activation never upgrades installed casks, and the running omniwm stays on the old version until restarted
+
+# Upgrade OmniWM to the latest cask and restart it
+[group('deploy')]
+[macos]
+mac-upgrade:
+    brew upgrade --cask omniwm
+    launchctl kickstart -k gui/$(id -u)/org.nixos.omniwm
+
 # pairs stay sequential so a bad config stops before it reaches the second node
 
 # Rebuild both AdGuard nodes
