@@ -23,6 +23,7 @@
       "google-drive"
       "codex"
       "t3-code"
+      "gitcomet"
     ];
   };
 }
