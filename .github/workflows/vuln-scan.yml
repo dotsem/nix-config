@@ -93,7 +93,7 @@ jobs:
           sudo docker image prune --all --force > /dev/null
           df -h /
       - id: flakevuln
-        uses: tiiuae/flakevuln@91b778c4c9a6f993d74035f2d0402c360ee0f377
+        uses: tiiuae/flakevuln@58caca8f70eac9a8bacb9ad3256347f56d2772e5
         with:
           targets: nixosConfigurations.${{ matrix.host }}.config.system.build.toplevel
           input-name: nixpkgs-stable
