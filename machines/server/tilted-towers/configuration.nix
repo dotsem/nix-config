@@ -20,18 +20,30 @@ in
     ./hardware-configuration.nix
     ../../../common/disko-config.nix
     ./agents.nix
+    ./github-app.nix
     ./egress.nix
   ];
 
   # define agents here
   #! manual post-install: run `claude login` / `codex login` as each agent
+  #! `github = { slug, clientId, botId }` lets an agent act as its own GitHub App, see github-app.nix
   custom.agents.users.jonesy = {
     port = 3773;
     providers = [ "codex" "claude" ];
+    github = {
+      slug = "jonesywannabe46";
+      clientId = "Iv23liDNME871T4DpPk2";
+      botId = 374449413;
+    };
   };
   custom.agents.users.peely = {
     port = 3774;
     providers = [ "codex" ];
+    github = {
+      slug = "peelydeservedbetter";
+      clientId = "Iv23liK7OTbDPDotw33p";
+      botId = 374448804;
+    };
   };
 
   networking.hostName = "tilted-towers";

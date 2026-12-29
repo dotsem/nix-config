@@ -16,6 +16,22 @@ let
   };
   providerPkgs = names: map (n: pkgs.${providers.${n}.attr}) names;
 
+  # App tokens expire hourly, so read the file on every call instead of exporting GH_TOKEN once.
+  # git goes through this too, via the credential helper below.
+  gh = pkgs.writeShellApplication {
+    name = "gh";
+    text = ''
+      token_file="/run/agent-github/$(id -un)/token"
+      if [ -r "$token_file" ]; then
+        GH_TOKEN=$(<"$token_file")
+        export GH_TOKEN
+      fi
+      exec ${lib.getExe pkgs.gh} "$@"
+    '';
+  };
+  # t3code puts its own gh first on PATH, which would bypass the wrapper
+  t3code = pkgs.t3code.override { inherit gh; };
+
   tools = with pkgs; [
     t3code
     gh
@@ -33,8 +49,9 @@ let
     podman
   ];
 
+  usesSharedGithubToken = u: u.github == null;
+
   secretNames = [
-    "github_token"
     "homebox_token"
     "grocy_api_key"
   ];
@@ -90,15 +107,22 @@ in
 
     systemd.tmpfiles.rules = lib.mapAttrsToList (n: _: "d /home/${n}/workspace 0755 ${n} users -") cfg.users;
 
-    # shortcut: all agents share one set of tokens, give each its own sops entries once they need different scopes
-    sops.secrets = lib.genAttrs secretNames (_: { });
+    # shortcut: agents share the homebox and grocy tokens, give each its own sops entries once they need different scopes
+    sops.secrets = lib.genAttrs (
+      secretNames ++ lib.optional (lib.any usesSharedGithubToken (lib.attrValues cfg.users)) "github_token"
+    ) (_: { });
     sops.templates.agent-env = {
       restartUnits = map (n: "t3code-${n}.service") (lib.attrNames cfg.users);
       content = ''
-        GH_TOKEN=${config.sops.placeholder.github_token}
         HOMEBOX_TOKEN=${config.sops.placeholder.homebox_token}
         GROCY_API_KEY=${config.sops.placeholder.grocy_api_key}
       '';
+    };
+    sops.templates.agent-github-env = lib.mkIf (lib.any usesSharedGithubToken (lib.attrValues cfg.users)) {
+      restartUnits = map (n: "t3code-${n}.service") (
+        lib.attrNames (lib.filterAttrs (_: usesSharedGithubToken) cfg.users)
+      );
+      content = "GH_TOKEN=${config.sops.placeholder.github_token}";
     };
 
     systemd.services = lib.mapAttrs' (
@@ -113,9 +137,11 @@ in
         serviceConfig = {
           User = name;
           WorkingDirectory = "/home/${name}";
-          EnvironmentFile = config.sops.templates.agent-env.path;
+          EnvironmentFile = [
+            config.sops.templates.agent-env.path
+          ] ++ lib.optional (usesSharedGithubToken u) config.sops.templates.agent-github-env.path;
           # binds all interfaces; the firewall only opens the port on tailscale0
-          ExecStart = "${lib.getExe' pkgs.t3code "t3"} serve --mode web --no-browser --host 0.0.0.0 --port ${toString u.port} /home/${name}/workspace";
+          ExecStart = "${lib.getExe' t3code "t3"} serve --mode web --no-browser --host 0.0.0.0 --port ${toString u.port} /home/${name}/workspace";
           Restart = "on-failure";
           RestartSec = "5s";
           PrivateTmp = true;

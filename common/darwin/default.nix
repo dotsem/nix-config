@@ -31,6 +31,8 @@
   # the admin account can't be in users.knownUsers, so nix-darwin won't set its shell: run chsh once
   users.users.${config.custom.username}.home = "/Users/${config.custom.username}";
 
+  environment.variables.SOPS_AGE_KEY_CMD = "security find-generic-password -s sops-age -w";
+
   programs.fish.enable = true;
   # translate the nix environment to fish at build time; the default (foreign-env) spawns bash
   # on every shell start (~240ms)
