@@ -108,6 +108,12 @@
     };
   };
 
+  # Loki has no auth. prefixLength marks the hosts this repo gives a static address, so new servers
+  # can ship logs without being listed here, while the router and desktops stay out.
+  custom.server.portAllowlist."3100" = lib.mapAttrsToList (_: host: host.ip) (
+    lib.filterAttrs (_: host: host ? prefixLength) hosts
+  );
+
   # Open ports for Loki (3100), Grafana (3000), and Prometheus (9090)
   networking.firewall.allowedTCPPorts = [
     3000

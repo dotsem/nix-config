@@ -6,6 +6,7 @@
     ./monitoring.nix
     ./motd.nix
     ./networking.nix
+    ./port-allowlist.nix
     ./sops.nix
   ];
 
