@@ -68,20 +68,20 @@
       {
         "AdGuard Home" = {
           icon = "adguard-home.png";
-          href = "http://${hosts.adguard-home.ip}:3000";
+          href = "http://${hosts.adguard-home.ip}";
           widget = {
             type = "adguard";
-            url = "http://${hosts.adguard-home.ip}:3000";
+            url = "http://${hosts.adguard-home.ip}";
           };
         };
       }
       {
         "AdGuard Home ZP" = {
           icon = "adguard-home.png";
-          href = "http://${hosts.adguard-home-zp.ip}:3000";
+          href = "http://${hosts.adguard-home-zp.ip}";
           widget = {
             type = "adguard";
-            url = "http://${hosts.adguard-home-zp.ip}:3000";
+            url = "http://${hosts.adguard-home-zp.ip}";
           };
         };
       }
