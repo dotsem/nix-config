@@ -57,6 +57,13 @@ in
     docker-compose
   ];
 
+  # backend: only through the ingress, plus prometheus on lonely-lodge
+  custom.server.portAllowlist."1001" = [
+    hosts.battle-bus.ip
+    hosts.battle-bus-sd.ip
+    hosts.lonely-lodge.ip
+  ];
+
   networking.firewall.allowedTCPPorts = [
     22
     # GoStrategy
