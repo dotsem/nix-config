@@ -5,7 +5,7 @@ set minimum-version := "1.56.0"
 list:
     @just --list
 
-# an arm machine can't build x86 closures, so there the server builds its own, after a check that it won't have to compile
+# an arm machine can't build x86 closures, so there the server builds its own, after a check that it has the memory for it
 
 # Rebuild a NixOS host; the IP comes from lib/hosts.nix unless --ip is given, --force skips the compile check
 [arg('action', pattern='switch|boot|test|build|dry-activate')]

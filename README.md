@@ -145,7 +145,7 @@ just rebuild <host>
 just rebuild <host> boot --ip <target-ip>
 ```
 
-On an ARM machine (the Mac) the server builds its own closure. The deploy stops if that would make the server compile packages, since small hosts run out of memory; add `--force` to any deploy recipe to deploy anyway.
+On an ARM machine (the Mac) the server builds its own closure. The deploy stops if the server would have to compile packages with less than 4 GB memory free, or any package nixpkgs marks as a heavy build; add `--force` to any deploy recipe to deploy anyway.
 
 ### Initial Node Installation (Bootstrap)
 

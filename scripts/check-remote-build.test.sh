@@ -31,19 +31,41 @@ cat >"$tmp/flake/flake.nix" <<'NIX'
 NIX
 cd -P "$tmp/flake"
 
+limit_kb=$((4 * 1024 * 1024))
+
 fail() { printf 'FAIL %s\n%s\n' "$1" "$out"; exit 1; }
-fake_ssh() { printf '#!/bin/sh\n%s\n' "$1" >"$tmp/bin/ssh"; chmod +x "$tmp/bin/ssh"; }
+# fake_ssh <free kB> <command that turns the package list on stdin into the missing ones>
+fake_ssh() {
+  printf '#!/bin/sh\necho "MemAvailable: %s kB"\n%s\n' "$1" "$2" >"$tmp/bin/ssh"
+  chmod +x "$tmp/bin/ssh"
+}
 check() { rc=0; out=$(bash "$script" testhost 192.0.2.1 2>&1) || rc=$?; }
+expect_listed() {
+  local listed
+  listed=$(sed -n 's/^  \(.*[^ ]\) *$/\1/p' <<<"$out" | sort)
+  [ "$listed" = "$(printf '%s\n' "$@")" ] || fail "must list exactly the packages that compile"
+}
 
-fake_ssh 'cat' # the server has nothing
+fake_ssh $((limit_kb - 1)) 'grep -v HEAVY'
 check
-[ "$rc" -eq 1 ] || fail "missing packages must block the deploy, got exit $rc"
-listed=$(sed -n 's/^  \(.*[^ ]\) *$/\1/p' <<<"$out" | sort)
-expected=$(printf '%s\n' 'compiled-1.0' 'huge-1.0 (HEAVY)' 'multi-source-1.0' 'structured-1.0')
-[ "$listed" = "$expected" ] || fail "must list exactly the packages that compile"
-echo "ok   blocks and lists exactly the packages that compile"
+[ "$rc" -eq 1 ] || fail "too little memory must block the deploy, got exit $rc"
+expect_listed 'compiled-1.0' 'multi-source-1.0' 'structured-1.0'
+echo "ok   blocks just below the memory limit"
 
-fake_ssh 'cat >/dev/null' # the server has everything
+fake_ssh "$limit_kb" 'grep -v HEAVY'
+check
+[ "$rc" -eq 0 ] || fail "enough memory must let normal packages through, got exit $rc"
+expect_listed 'compiled-1.0' 'multi-source-1.0' 'structured-1.0'
+echo "ok   lists the packages but passes at the memory limit"
+
+fake_ssh $((limit_kb * 100)) 'cat'
+check
+[ "$rc" -eq 1 ] || fail "a heavy package must block whatever the memory, got exit $rc"
+expect_listed 'compiled-1.0' 'huge-1.0 (HEAVY)' 'multi-source-1.0' 'structured-1.0'
+echo "ok   blocks a heavy package whatever the memory"
+
+fake_ssh 1 'cat >/dev/null'
 check
 [ "$rc" -eq 0 ] || fail "nothing is missing, so the deploy must pass, got exit $rc"
+[ -z "$out" ] || fail "nothing is missing, so nothing must be listed"
 echo "ok   passes when the server has every package"
