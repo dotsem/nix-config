@@ -5,17 +5,22 @@ set minimum-version := "1.56.0"
 list:
     @just --list
 
-# Rebuild a NixOS host; the IP comes from lib/hosts.nix unless --ip is given
+# an arm machine can't build x86 closures, so there the server builds its own, after a check that it won't have to compile
+
+# Rebuild a NixOS host; the IP comes from lib/hosts.nix unless --ip is given, --force skips the compile check
 [arg('action', pattern='switch|boot|test|build|dry-activate')]
+[arg('force', long, value='true')]
 [arg('ip', long)]
 [group('deploy')]
-rebuild host action="switch" ip=shell('nix eval --raw --file lib/hosts.nix "$1"', host + ".ip"):
-    nix run nixpkgs#nixos-rebuild -- {{ action }} --flake .#{{ host }} --target-host root@{{ ip }} --use-substitutes
+rebuild host action="switch" force="" ip=shell('nix eval --raw --file lib/hosts.nix "$1"', host + ".ip"):
+    {{ if force == "true" { "" } else if arch() == "aarch64" { "bash scripts/check-remote-build.sh " + host + " " + ip } else { "" } }}
+    nix run nixpkgs#nixos-rebuild -- {{ action }} --flake .#{{ host }} --target-host root@{{ ip }} {{ if arch() == "aarch64" { "--build-host root@" + ip } else { "" } }} --use-substitutes
 
 # Rebuild every server in parallel; `just --jobs 1 rebuild-all` runs them one by one
+[arg('force', long, value='true')]
 [group('deploy')]
 [parallel]
-rebuild-all: adguard-home battle-bus greasy-grove lobby lonely-lodge retail-row risky-reels salty-springs tailscale the-vault tilted-towers
+rebuild-all force="": (adguard-home force) (battle-bus force) (greasy-grove force) (lobby force) (lonely-lodge force) (retail-row force) (risky-reels force) (salty-springs force) (tailscale force) (the-vault force) (tilted-towers force)
 
 # Switch the local mac; nix run also covers the first install, before darwin-rebuild exists
 [group('deploy')]
@@ -35,51 +40,66 @@ mac-upgrade:
 # pairs stay sequential so a bad config stops before it reaches the second node
 
 # Rebuild both AdGuard nodes
+[arg('force', long, value='true')]
 [group('hosts')]
-adguard-home: adguard-home-rv adguard-home-zp
+adguard-home force="": (adguard-home-rv force) (adguard-home-zp force)
 
+[arg('force', long, value='true')]
 [group('hosts')]
-adguard-home-rv: (rebuild "adguard-home")
+adguard-home-rv force="": (rebuild "adguard-home" "switch" force)
 
+[arg('force', long, value='true')]
 [group('hosts')]
-adguard-home-zp: (rebuild "adguard-home-zp")
+adguard-home-zp force="": (rebuild "adguard-home-zp" "switch" force)
 
 # Rebuild both battle-bus nodes
+[arg('force', long, value='true')]
 [group('hosts')]
-battle-bus: battle-bus-rv battle-bus-sd
+battle-bus force="": (battle-bus-rv force) (battle-bus-sd force)
 
+[arg('force', long, value='true')]
 [group('hosts')]
-battle-bus-rv: (rebuild "battle-bus")
+battle-bus-rv force="": (rebuild "battle-bus" "switch" force)
 
+[arg('force', long, value='true')]
 [group('hosts')]
-battle-bus-sd: (rebuild "battle-bus-sd")
+battle-bus-sd force="": (rebuild "battle-bus-sd" "switch" force)
 
+[arg('force', long, value='true')]
 [group('hosts')]
-greasy-grove: (rebuild "greasy-grove")
+greasy-grove force="": (rebuild "greasy-grove" "switch" force)
 
+[arg('force', long, value='true')]
 [group('hosts')]
-lobby: (rebuild "lobby")
+lobby force="": (rebuild "lobby" "switch" force)
 
+[arg('force', long, value='true')]
 [group('hosts')]
-lonely-lodge: (rebuild "lonely-lodge")
+lonely-lodge force="": (rebuild "lonely-lodge" "switch" force)
 
+[arg('force', long, value='true')]
 [group('hosts')]
-retail-row: (rebuild "retail-row")
+retail-row force="": (rebuild "retail-row" "switch" force)
 
+[arg('force', long, value='true')]
 [group('hosts')]
-risky-reels: (rebuild "risky-reels")
+risky-reels force="": (rebuild "risky-reels" "switch" force)
 
+[arg('force', long, value='true')]
 [group('hosts')]
-salty-springs: (rebuild "salty-springs")
+salty-springs force="": (rebuild "salty-springs" "switch" force)
 
+[arg('force', long, value='true')]
 [group('hosts')]
-tailscale: (rebuild "tailscale")
+tailscale force="": (rebuild "tailscale" "switch" force)
 
+[arg('force', long, value='true')]
 [group('hosts')]
-the-vault: (rebuild "the-vault")
+the-vault force="": (rebuild "the-vault" "switch" force)
 
+[arg('force', long, value='true')]
 [group('hosts')]
-tilted-towers: (rebuild "tilted-towers")
+tilted-towers force="": (rebuild "tilted-towers" "switch" force)
 
 # Install NixOS onto a clean target machine using nixos-anywhere; desktops install faster as <host>-minimal
 [confirm("This wipes the target's disk. Continue? [y/N]")]

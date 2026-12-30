@@ -145,6 +145,8 @@ just rebuild <host>
 just rebuild <host> boot --ip <target-ip>
 ```
 
+On an ARM machine (the Mac) the server builds its own closure. The deploy stops if that would make the server compile packages, since small hosts run out of memory; add `--force` to any deploy recipe to deploy anyway.
+
 ### Initial Node Installation (Bootstrap)
 
 To deploy NixOS onto a target machine over SSH using `nixos-anywhere`:
