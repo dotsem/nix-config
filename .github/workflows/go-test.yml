@@ -27,11 +27,11 @@ jobs:
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - uses: dotactions/go/setup@f0153ccfed7558ce85d58b8ea3eba58a478d63de # v0.2.1
+      - uses: dotactions/go/setup@aa2653b9c48f93f9c8982d05f774bc755c6e2476 # v0.2.3
         with:
           working-directory: scripts/${{ matrix.scripts }}
       - id: test
-        uses: dotactions/go/test@f0153ccfed7558ce85d58b8ea3eba58a478d63de # v0.2.1
+        uses: dotactions/go/test@aa2653b9c48f93f9c8982d05f774bc755c6e2476 # v0.2.3
         with:
           working-directory: scripts/${{ matrix.scripts }}
         env:
