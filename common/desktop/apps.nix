@@ -41,11 +41,9 @@ let
     { nix = pkgs.jetbrains-toolbox; cask = "jetbrains-toolbox"; full = true; }
     { nix = pkgs.staruml; cask = "staruml"; full = true; }
 
-    { nix = pkgs.libreoffice-still; cask = "libreoffice-still"; full = true; }
+    { nix = pkgs.onlyoffice-desktopeditors; cask = "onlyoffice"; full = true; }
     { nix = pkgs.obsidian; cask = "obsidian"; full = true; }
     { nix = pkgs.audacity; cask = "audacity"; full = true; }
-    { nix = pkgs.blender; cask = "blender"; full = true; }
-    { nix = pkgs.gimp; cask = "gimp"; full = true; }
     { nix = pkgs.prismlauncher; cask = "prismlauncher"; full = true; }
     { nix = pkgs.rpi-imager; cask = "raspberry-pi-imager"; full = true; }
 
