@@ -8,8 +8,8 @@ let
   dns = import ../../../lib/dns.nix;
 in
 {
-  # Deliberately does not import common/core or common/server wholesale: no dotfiles,
-  # telemetry (monitoring.nix ships logs to the shared loki) or sops recipients.
+  # Deliberately does not import common/core or common/server wholesale: an isolated agent
+  # host only gets the shared modules it needs, so new ones have to be opted into here.
   # users.nix is the single source for sem and the root deploy keys (just rebuild uses root@ip).
   imports = [
     ../../../common/core/users.nix
@@ -17,6 +17,7 @@ in
     ../../../common/core/security.nix
     ../../../common/server/motd.nix
     ../../../common/server/monitoring.nix
+    ../../../common/server/sops.nix
     ./hardware-configuration.nix
     ../../../common/disko-config.nix
     ./agents.nix
