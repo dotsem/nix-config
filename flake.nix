@@ -65,7 +65,6 @@
         modules = [
           ./nixos/core
           ./nixos/desktop
-          ./nixos/desktop/packages
           inputs.disko.nixosModules.disko
           inputs.sops-nix.nixosModules.sops
         ] ++ extraModules;

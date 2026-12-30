@@ -1,6 +1,5 @@
 { config, pkgs, lib, ... }: {
   nix.settings = {
-    experimental-features = [ "nix-command" "flakes" ];
     auto-optimise-store = true;
     trusted-users = [ "root" "@wheel" ];
     substituters = [
@@ -18,9 +17,5 @@
     max-free = 2147483648; # 2G
   };
 
-  nix.gc = {
-    automatic = true;
-    dates = lib.mkDefault "weekly";
-    options = lib.mkDefault "--delete-older-than 7d";
-  };
+  nix.gc.dates = lib.mkDefault "weekly";
 }

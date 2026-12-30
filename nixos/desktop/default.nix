@@ -1,5 +1,7 @@
 { config, pkgs, inputs, ... }: {
   imports = [
+    ../../common/desktop
+    ./packages
     ./desktop-environment.nix
     ./media.nix
     ./hardware.nix
@@ -15,8 +17,6 @@
 
   custom.isDesktop = true;
 
-  # Required for hardware.enableAllFirmware and unfree packages (vscode, nvidia, etc.)
-  nixpkgs.config.allowUnfree = true;
   nixpkgs.config.permittedInsecurePackages = [
     "qtwebengine-5.15.19"
   ];

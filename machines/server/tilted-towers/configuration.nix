@@ -8,10 +8,12 @@ let
   dns = import ../../../lib/dns.nix;
 in
 {
-  # Deliberately does not import nixos/core or nixos/server wholesale: an isolated agent
+  # Deliberately does not import common/core, nixos/core or nixos/server wholesale: an isolated agent
   # host only gets the shared modules it needs, so new ones have to be opted into here.
   # users.nix is the single source for sem and the root deploy keys (just rebuild uses root@ip).
   imports = [
+    ../../../common/core/shell.nix
+    ../../../common/core/packages.nix
     ../../../nixos/core/users.nix
     ../../../nixos/core/packages.nix
     ../../../nixos/core/security.nix

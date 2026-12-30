@@ -1,8 +1,7 @@
-{ config, pkgs, ... }:
-{
-  environment.systemPackages = (import ../../common/core/packages.nix pkgs) ++ (with pkgs; [
+{ pkgs, ... }: {
+  environment.systemPackages = with pkgs; [
     nettools
     pciutils
     usbutils
-  ]);
+  ];
 }
