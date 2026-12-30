@@ -1,0 +1,76 @@
+apiVersion: 1
+
+# auditd records shipped by alloy (common/server/monitoring.nix). Reads by the
+# pam/login helpers are excluded by exe; tune the regex if a legit reader shows up.
+contactPoints:
+  - orgId: 1
+    name: ntfy
+    receivers:
+      - uid: ntfy-alerts
+        type: webhook
+        settings:
+          # ntfy templates the grafana json body (ntfy >= 2.11)
+          url: "http://lobby.home:8090/alerts?tpl=yes&t={{.title}}&m={{.message}}"
+          httpMethod: POST
+          authorization_scheme: Bearer
+        secureSettings:
+          authorization_credentials: $NTFY_TOKEN
+
+# replaces the default policy tree, so every grafana alert goes to ntfy
+policies:
+  - orgId: 1
+    receiver: ntfy
+
+groups:
+  - orgId: 1
+    name: audit
+    folder: Security
+    interval: 1m
+    rules:
+      - uid: audit-sensitive-read
+        title: Sensitive file read
+        condition: C
+        for: 0s
+        noDataState: OK
+        execErrState: Error
+        labels:
+          severity: critical
+        annotations:
+          summary: "{{ $labels.host }}: unexpected read of shadow or ssh host key"
+        data:
+          - refId: A
+            relativeTimeRange:
+              from: 300
+              to: 0
+            datasourceUid: gostrategy-loki
+            model:
+              refId: A
+              queryType: instant
+              expr: >-
+                sum by (host) (count_over_time({job="auditd"}
+                |~ `key="(shadow_read|ssh_key_read)"`
+                !~ `exe="[^"]*/(unix_chkpwd|sshd|login|su|sudo|passwd|chage|sops-install-secrets|systemd[^/"]*)"`
+                [5m]))
+          - refId: B
+            datasourceUid: __expr__
+            model:
+              refId: B
+              type: reduce
+              expression: A
+              reducer: last
+              datasource:
+                type: __expr__
+                uid: __expr__
+          - refId: C
+            datasourceUid: __expr__
+            model:
+              refId: C
+              type: threshold
+              expression: B
+              conditions:
+                - evaluator:
+                    type: gt
+                    params: [0]
+              datasource:
+                type: __expr__
+                uid: __expr__

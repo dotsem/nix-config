@@ -3,30 +3,19 @@
     ./profile-state.nix
   ];
 
-  options.custom.desktop.fullProfile.enable = lib.mkOption {
-    type = lib.types.bool;
-    default = true;
-    description = "whether to install heavy GUI, development, media creation, and gaming applications. set to false for rapid bootstrap / minimal installs.";
-  };
-
   config = {
-    environment.systemPackages = with pkgs; [
-      # essential desktop base
-      # web browsers & core networking
-      brave
-      inputs.zen-browser.packages.${pkgs.stdenv.hostPlatform.system}.default
+    environment.systemPackages = map (app: app.nix)
+      (builtins.filter (app: app ? nix) (import ../../lib/packages/apps.nix {
+        inherit pkgs inputs;
+        fullProfile = config.custom.desktop.fullProfile.enable;
+      }))
+    ++ (with pkgs; [
+      # linux-only desktop base; apps shared with darwin live in lib/packages/apps.nix
       networkmanager-openvpn
-
-      # terminal & editor
-      alacritty
       mousepad
-      vscode
-      antigravity-ide
-      zed-editor
 
       # desktop utilities & file managers
       baobab
-      bitwarden-desktop
       libnotify
       thunar
       thunar-archive-plugin
@@ -37,7 +26,6 @@
       gnome-keyring
       seahorse
       libsecret
-      spotify
       steam-run
 
       # thumbnailers & document support
@@ -66,12 +54,8 @@
       pavucontrol
       playerctl
       blueman
-    ] ++ (lib.optionals config.custom.desktop.fullProfile.enable [
+    ]) ++ (lib.optionals config.custom.desktop.fullProfile.enable (with pkgs; [
       # heavy / secondary applications
-      firefox
-      google-chrome
-      vesktop
-
       # editors & ides
       android-studio
       flutter
@@ -93,8 +77,6 @@
       crosspipe
       guitarix
       celluloid
-      vlc
-      obs-studio
       openshot-qt
 
       # graphics & 3d tools
@@ -102,18 +84,14 @@
       feh
       gimp
       imagemagick
-      rawtherapee
       loupe
 
       # gaming & emulation
       lutris
       prismlauncher
-      openttd
-      steam
 
       # remote access & diagnostics
       remmina
-      moonlight-qt
       tmog
       bitwarden-cli
 
@@ -125,7 +103,6 @@
 
       # other tools
       simple-scan
-      tuxguitar
-    ]);
+    ]));
   };
 }

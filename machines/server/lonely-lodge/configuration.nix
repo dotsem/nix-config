@@ -8,7 +8,6 @@
 }:
 {
   imports = [
-    ./logging-gateway.nix
     (modulesPath + "/virtualisation/proxmox-lxc.nix")
     ../../../common/core/default.nix
     ../../../common/server/default.nix
@@ -26,8 +25,12 @@
   sops.secrets.grafana_admin_password = {
     restartUnits = [ "logging-stack.service" ];
   };
+  sops.secrets.ntfy_publisher_token = {
+    restartUnits = [ "logging-stack.service" ];
+  };
   sops.templates."grafana-env".content = ''
     GRAFANA_PASSWORD=${config.sops.placeholder.grafana_admin_password}
+    NTFY_TOKEN=${config.sops.placeholder.ntfy_publisher_token}
   '';
 
   # Enable Docker for the logging stack
@@ -45,6 +48,7 @@
     "logging/prometheus.yml".source = ../../../docker/logging/prometheus.yml;
     "logging/grafana/provisioning/dashboards/dashboards.yml".source = ../../../docker/logging/grafana/provisioning/dashboards/dashboards.yml;
     "logging/grafana/provisioning/datasources/datasources.yml".source = ../../../docker/logging/grafana/provisioning/datasources/datasources.yml;
+    "logging/grafana/provisioning/alerting/audit.yml".source = ../../../docker/logging/grafana/provisioning/alerting/audit.yml;
     "logging/grafana/dashboards/gostrategy.json".source = ../../../docker/logging/grafana/dashboards/gostrategy.json;
     "logging/grafana/dashboards/server-snack.json".source = ../../../docker/logging/grafana/dashboards/server-snack.json;
   };
@@ -64,13 +68,12 @@
     ];
     wantedBy = [ "multi-user.target" ];
     restartTriggers = [
-      config.environment.etc."logging/backend-ca.pem".source
-      config.environment.etc."logging/loki.pem".source
       config.environment.etc."logging/docker-compose.yml".source
       config.environment.etc."logging/loki-config.yaml".source
       config.environment.etc."logging/prometheus.yml".source
       config.environment.etc."logging/grafana/provisioning/dashboards/dashboards.yml".source
       config.environment.etc."logging/grafana/provisioning/datasources/datasources.yml".source
+      config.environment.etc."logging/grafana/provisioning/alerting/audit.yml".source
       config.environment.etc."logging/grafana/dashboards/gostrategy.json".source
       config.environment.etc."logging/grafana/dashboards/server-snack.json".source
     ];
@@ -105,5 +108,13 @@
     };
   };
 
-  networking.firewall.allowedTCPPorts = [ 3000 3100 ];
+  # Open ports for Loki (3100), Grafana (3000), and Prometheus (9090)
+  networking.firewall.allowedTCPPorts = [
+    3000
+    3100
+    9090
+  ];
+
+  # LXC specific adjustment if needed (hostname usually inherited, but explicit is better)
+  # networking.useDHCP = lib.mkDefault true;
 }

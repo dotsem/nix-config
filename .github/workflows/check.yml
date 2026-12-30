@@ -31,11 +31,13 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: DeterminateSystems/determinate-nix-action@4b040423529d49b1a19ba918742e0aa9aa95031a # v3.24.3
+      - uses: DeterminateSystems/determinate-nix-action@cd3e3d6d91e9e7ba9b416a3ad5e5ea1fbc2c072f # v3.25.0
       - run: bash scripts/eval-all.sh
 
   flake-checker:
     name: flake-checker (stale or EOL nixpkgs)
+    # each bump PR updates one nixpkgs input, so it would fail on the other one being stale
+    if: ${{ !startsWith(github.head_ref, 'automation/flake-lock-') }}
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     permissions:
@@ -56,7 +58,7 @@ jobs:
       contents: read
       pull-requests: write
       issues: write
-    uses: dotactions/security/.github/workflows/trivy-audit.yml@2e38cca25699f48d616fd4b6105bb5c658ca8651 # v0.3.1
+    uses: dotactions/security/.github/workflows/trivy-audit.yml@cd410f1b4dd84125275787def801750aa0849da3 # v0.3.2
     with:
       severity: CRITICAL,HIGH
       fail-on-findings: false

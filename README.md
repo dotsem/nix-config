@@ -36,7 +36,6 @@ This repository uses NixOS 26.05 and the following declarative tools:
 ├── scripts/               # Operational automation scripts (devshell setup, profile toggle, git hooks)
 │   └── env-catcher/       # Secret & .env discovery and backup utility ([README](scripts/env-catcher/README.md))
 ├── flake.nix              # Main flake entrypoint defining nixosConfigurations
-├── hosts.env              # Environment variable bridge for Just runner recipes
 └── .sops.yaml             # SOPS recipient key mapping and encryption scope rules
 ```
 
@@ -46,6 +45,7 @@ This repository uses NixOS 26.05 and the following declarative tools:
 | :--- | :--- | :--- | :--- | :--- |
 | **nasaPC** | Desktop | Dynamic (DHCP) | High-performance workstation. NVIDIA proprietary drivers, Steam, GameMode optimizations. | `machines/desktop/nasaPC` |
 | **toasterBTW** | Workstation | Dynamic (DHCP) | Mobile laptop setup. TLP power management, Intel/NVIDIA hybrid graphics (PRIME offloading), thermald. | `machines/desktop/toasterBTW` |
+| **macNbolognaise** | MacBook (nix-darwin) | Dynamic (DHCP) | Apple Silicon laptop. Shared CLI package lists from `lib/packages`, GUI apps as Homebrew casks via nix-homebrew. Switch locally with `just mac`. | `machines/darwin/macNbolognaise` |
 | **adguard-home** | Server (LXC) | `192.168.10.100` | Primary DNS resolution and ad-blocking server (on rebootvan). | `machines/server/adguard-home` |
 | **adguard-home-zp** | Server (LXC) | `192.168.10.150` | Secondary DNS resolution and ad-blocking server (on zeropoint). | `machines/server/adguard-home` |
 | **lobby** | Server (LXC) | `192.168.10.101` | Central homelab gateway dashboard (Homepage), Gatus status monitoring, ntfy push notification server, and Healthchecks.io heartbeat ping. | `machines/server/lobby` |
@@ -57,6 +57,7 @@ This repository uses NixOS 26.05 and the following declarative tools:
 | **greasy-grove** | Server (LXC) | `192.168.10.105` | Kitchen, inventory & pantry logistics server hosting Homebox and KitchenOwl. | `machines/server/greasy-grove` |
 | **risky-reels** | Server (LXC) | `192.168.10.106` | Jellyfin media streaming server with VA-API hardware transcoding (on supplydrop). | `machines/server/risky-reels` |
 | **the-vault** | Server (LXC) | `192.168.10.109` | PrivateBin zero-knowledge, burn-after-reading secret sharing at `privatebin.dotsem.be`. | `machines/server/the-vault` |
+| **tilted-towers** | Server (VM) | `192.168.10.112` | Isolated AI agent host: per-agent users with optional GitHub App identities, T3 Code + Codex, rootless podman, tailnet-only access, egress limited to the internet and greasy-grove. Does not use `common/core` or `common/server`. | `machines/server/tilted-towers` |
 | **tailscale** | Server (LXC) | `192.168.10.110` | Secure remote access subnet router and exit node. | `machines/server/tailscale` |
 
 ## Getting Started & Workflows
@@ -82,7 +83,7 @@ just setup-dev
 ```
 
 > [!IMPORTANT]
-> Git does not run repository-tracked hooks automatically after cloning. You must run `just setup-hooks` once per cloned instance to activate automatic secret encryption and host verification guards via Lefthook.
+> Git does not run repository-tracked hooks automatically after cloning. You must run `just setup-hooks` once per cloned instance to activate automatic secret encryption via Lefthook.
 
 ### Secret Management & Pre-commit Hooks
 
@@ -95,31 +96,30 @@ SOPS secret files (`machines/**/secrets.yaml`) are automatically protected by Le
   # Encrypt all unencrypted secret files across the repository
   just encrypt-secrets
 
-  # Verify all secret files are safely encrypted
-  just check-secrets
-
   # Manually configure/re-link Git hooks
   just setup-hooks
   ```
 
 ### Target Rebuilds & Deployments
 
-Host IPs are declared in `lib/hosts.nix` and bridged via `hosts.env`. Execute remote rebuilds through `just`:
+`just rebuild` reads host IPs straight from `lib/hosts.nix`. Run `just` to list every recipe:
 
 ```bash
 # Rebuild specific server targets
-just adguard-home
+just adguard-home     # both nodes, one after the other
+just adguard-home-zp  # a single node
 just lobby
 just lonely-lodge
 just retail-row
 just tailscale
 
-# Rebuild all server targets sequentially or in parallel
+# Rebuild all server targets in parallel, or one at a time
 just rebuild-all
-just rebuild-all --parallel
+just --jobs 1 rebuild-all
 
-# Rebuild a custom target host
-just rebuild <host> <target-ip>
+# Rebuild any host, optionally with another action or IP
+just rebuild <host>
+just rebuild <host> boot --ip <target-ip>
 ```
 
 ### Initial Node Installation (Bootstrap)
@@ -145,6 +145,16 @@ To deploy NixOS onto a target machine over SSH using `nixos-anywhere`:
      ```bash
      just post-install-local <host>
      ```
+
+### macOS Bootstrap (nix-darwin)
+
+1. Install Nix with the official installer from nixos.org.
+2. Switch, borrowing `just` from nixpkgs since nothing is installed yet:
+   ```bash
+   nix --extra-experimental-features "nix-command flakes" shell nixpkgs#just -c just mac
+   ```
+
+Flakes are enabled by the config itself after the first switch. Homebrew is installed by nix-homebrew; a hand-installed brew is adopted via `autoMigrate`.
 
 ### Environment Variable & Secret Backup (`env-catcher`)
 

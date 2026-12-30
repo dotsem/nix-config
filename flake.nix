@@ -27,6 +27,11 @@
 
     sops-nix.url = "github:Mic92/sops-nix";
     sops-nix.inputs.nixpkgs.follows = "nixpkgs";
+
+    nix-darwin.url = "github:nix-darwin/nix-darwin/master";
+    nix-darwin.inputs.nixpkgs.follows = "nixpkgs";
+
+    nix-homebrew.url = "github:zhaofengli/nix-homebrew";
   };
 
   outputs =
@@ -39,6 +44,7 @@
       noctalia-greeter,
       disko,
       sops-nix,
+      nix-darwin,
       ...
     }@inputs:
     let
@@ -52,9 +58,21 @@
           inputs.sops-nix.nixosModules.sops
         ] ++ extraModules;
       };
+
+      # isolated agent hosts: unstable (t3code/codex), no common/core or common/server
+      mkAgentHost = extraModules: nixpkgs.lib.nixosSystem {
+        system = "x86_64-linux";
+        specialArgs = { inherit inputs hosts; };
+        modules = [
+          inputs.disko.nixosModules.disko
+          inputs.sops-nix.nixosModules.sops
+        ] ++ extraModules;
+      };
     in
     {
       nixosConfigurations = {
+        tilted-towers = mkAgentHost [ ./machines/server/tilted-towers/configuration.nix ];
+
         nasaPC = nixpkgs.lib.nixosSystem {
           system = "x86_64-linux";
           specialArgs = { inherit inputs; };
@@ -170,6 +188,16 @@
           ./machines/server/lxc-template/configuration.nix
           { custom.server.description = "Base Proxmox NixOS LXC Template"; }
         ];
+      };
+
+      darwinConfigurations = {
+        macNbolognaise = nix-darwin.lib.darwinSystem {
+          specialArgs = { inherit inputs; };
+          modules = [
+            ./common/darwin
+            ./machines/darwin/macNbolognaise/configuration.nix
+          ];
+        };
       };
 
       packages.x86_64-linux = {

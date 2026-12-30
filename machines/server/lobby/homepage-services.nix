@@ -200,7 +200,7 @@
       {
         "Prometheus" = {
           icon = "prometheus.png";
-          href = "https://grafana.dotsem.be/explore";
+          href = "http://${hosts.lonely-lodge.ip}:9090/targets";
         };
       }
       {

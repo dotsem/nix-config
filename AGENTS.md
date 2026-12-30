@@ -74,7 +74,6 @@ These guidelines govern all AI interactions within this repository. Adhere stric
 ├── docker/                # Multi-container orchestration (e.g., telemetry stack)
 ├── scripts/               # Operational utility scripts
 ├── flake.nix              # Root entrypoint declaring all nixosConfigurations
-├── hosts.env              # Environment variable bridge for Just runner recipes
 ├── justfile               # Operational recipe runner (rebuilds, bootstrap)
 └── .sops.yaml             # SOPS encryption keys and path rules
 ```
@@ -87,11 +86,10 @@ These guidelines govern all AI interactions within this repository. Adhere stric
 
 When provisioning or modifying a server target, complete all applicable steps:
 1. **Network Declaration**: Declare the static IP and domain in [`lib/hosts.nix`](file:///home/sem/nix-config/lib/hosts.nix).
-2. **Environment Bridge**: Map the environment variable in [`hosts.env`](file:///home/sem/nix-config/hosts.env) for `just` runner recipes.
-3. **Runner Recipe**: Add the rebuild recipe target to [`justfile`](file:///home/sem/nix-config/justfile).
-4. **Flake Output**: Declare the host configuration in [`flake.nix`](file:///home/sem/nix-config/flake.nix) under `nixosConfigurations`.
-5. **Secrets & Keys**: If the machine uses secrets, convert its SSH host key (`ssh-to-age < /etc/ssh/ssh_host_ed25519_key.pub`), register the Age recipient in [`.sops.yaml`](file:///home/sem/nix-config/.sops.yaml), and create `machines/server/<host>/secrets.yaml`.
-6. **Documentation**: Add the host entry and specifications to the Host Matrix in [`README.md`](file:///home/sem/nix-config/README.md).
+2. **Runner Recipe**: Add the rebuild recipe target to [`justfile`](file:///home/sem/nix-config/justfile) and to the `rebuild-all` dependencies.
+3. **Flake Output**: Declare the host configuration in [`flake.nix`](file:///home/sem/nix-config/flake.nix) under `nixosConfigurations`.
+4. **Secrets & Keys**: If the machine uses secrets, convert its SSH host key (`ssh-to-age < /etc/ssh/ssh_host_ed25519_key.pub`), register the Age recipient in [`.sops.yaml`](file:///home/sem/nix-config/.sops.yaml), and create `machines/server/<host>/secrets.yaml`.
+5. **Documentation**: Add the host entry and specifications to the Host Matrix in [`README.md`](file:///home/sem/nix-config/README.md).
 
 ---
 

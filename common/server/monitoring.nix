@@ -1,14 +1,11 @@
 {
   config,
   lib,
-  hosts,
   ...
 }:
 let
   docker = config.virtualisation.docker.enable;
-  host = config.networking.hostName;
-  enrolled = config.services.alloy.enable;
-  scraper = if host == "lonely-lodge" then "172.29.91.3" else hosts.lonely-lodge.ip;
+  audit = config.security.auditd.enable;
 in
 {
   # System metrics exporter for Prometheus
@@ -16,34 +13,19 @@ in
     enable = true;
     enabledCollectors = [ "systemd" ];
     port = 9100;
-    listenAddress = "0.0.0.0";
+    openFirewall = true;
   };
 
-  networking.firewall.extraCommands = ''
-    iptables -A nixos-fw -p tcp -s ${scraper} --dport 9100 -j nixos-fw-accept
-  '';
-
-  services.alloy.enable = lib.mkDefault true;
-  sops.secrets = lib.mkIf enrolled (lib.genAttrs [ "client_cert" "client_key" ] (_: {
-    sopsFile = ../../machines/server + "/${host}/logging/secrets.yaml";
-    restartUnits = [ "alloy.service" ];
-  }));
-  systemd.services.alloy.serviceConfig.LoadCredential = lib.mkIf enrolled [
-    "cert:${config.sops.secrets.client_cert.path}"
-    "key:${config.sops.secrets.client_key.path}"
-  ];
+  # Shipping logs to Loki on lonely-lodge. Alloy replaces promtail, which was removed in 26.05 (EOL).
+  services.alloy.enable = true;
   # unit uses DynamicUser, so docker socket access goes via supplementary group
-  systemd.services.alloy.serviceConfig.SupplementaryGroups = lib.mkIf (docker && enrolled) [ "docker" ];
+  systemd.services.alloy.serviceConfig.SupplementaryGroups =
+    lib.optional docker "docker" ++ lib.optional audit "adm";
 
   environment.etc."alloy/config.alloy".text = ''
     loki.write "default" {
       endpoint {
-        url = "https://lonely-lodge.home:3100/loki/api/v1/push"
-        tls_config {
-          ca_file   = "${./loki-ca.pem}"
-          cert_file = "/run/credentials/alloy.service/cert"
-          key_file  = "/run/credentials/alloy.service/key"
-        }
+        url = "http://lonely-lodge.home:3100/loki/api/v1/push"
       }
     }
 
@@ -63,6 +45,17 @@ in
         host = "${config.networking.hostName}",
       }
       forward_to    = [loki.write.default.receiver]
+    }
+  ''
+  + lib.optionalString audit ''
+
+    loki.source.file "audit" {
+      targets    = [{
+        __path__ = "/var/log/audit/audit.log",
+        job      = "auditd",
+        host     = "${config.networking.hostName}",
+      }]
+      forward_to = [loki.write.default.receiver]
     }
   ''
   + lib.optionalString docker ''
