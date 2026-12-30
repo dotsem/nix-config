@@ -140,7 +140,9 @@ just tailscale
 just rebuild-all
 just rebuild-all --jobs 1
 
-# Same, with a tmux window per target; detach with ctrl-b d and the deploys keep running
+# Same in tmux, with all logs tiled on one screen or a window per target;
+# detach with ctrl-b d and the deploys keep running
+just rebuild-all --panes
 just rebuild-all --tmux
 
 # Rebuild any host, optionally with another action or IP

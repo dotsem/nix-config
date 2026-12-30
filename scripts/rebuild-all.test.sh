@@ -74,6 +74,26 @@ out=$(cat "$tmp/rc")
 [ "$(tmux list-windows -t test -F '#W')" = main ] || fail "host windows must close with the run"
 echo "ok   shows each host in its own tmux window"
 
+rm "$tmp/rc"
+# eleven hosts only fit in a small terminal when the panes are evenly tiled
+tmux new-session -d -s panes -n main -x 80 -y 24 \
+  "bash '$script' --panes good-{a..j} bad-a; echo \$? >'$tmp/rc'; sleep 60"
+wait_for "a titled pane per host with its result" \
+  '[ "$(tmux list-panes -t panes:main -F "#{@host}" | grep -c "^ok good-\|^FAIL bad-a$")" -eq 11 ]'
+out=$(tmux list-panes -t panes:main -F '#{@host}' | sed 1d | sed 's/^[^ ]* //' | xargs)
+[ "$out" = "$(echo good-{a..j} bad-a)" ] || fail "panes must follow the host order"
+[ "$(tmux list-windows -t panes -F '#W')" = main ] || fail "all panes must share one window"
+wait_for "the summary" 'tmux capture-pane -p -t panes:main.0 | grep -q "enter to close"'
+pane=$(tmux list-panes -t panes:main -F '#{pane_id} #{@host}' | sed -n 's/ FAIL bad-a$//p')
+tmux capture-pane -p -t "$pane" | grep -q "args: bad-a" || fail "a pane must show its host's own log"
+tmux send-keys -t panes:main.0 Enter
+wait_for "the exit code" '[ -s "$tmp/rc" ]'
+out=$(cat "$tmp/rc")
+[ "$out" = 1 ] || fail "panes mode must keep the exit code"
+[ "$(tmux list-panes -t panes:main | wc -l)" -eq 1 ] || fail "host panes must close with the run"
+! tmux show-options -w -t panes:main | grep -q pane-border || fail "the window's borders must be restored"
+echo "ok   shows all hosts at once in tiled panes"
+
 # a pane without $TMUX stands in for a plain terminal
 rm "$tmp/rc"
 tmux new-session -d -s plain "env -u TMUX bash '$script' --tmux good-a bad-a; echo \$? >'$tmp/rc'; sleep 60"
