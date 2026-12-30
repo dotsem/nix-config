@@ -132,3 +132,7 @@ setup-hooks:
 [group('dev')]
 encrypt-secrets:
     bash ./scripts/git/pre-commit-encrypt-secrets.sh
+
+[group('dev')]
+mkpasswd:
+    nix run nixpkgs#mkpasswd -- -m sha-512
