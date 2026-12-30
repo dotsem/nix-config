@@ -36,7 +36,8 @@ in
     mutableSettings = false;
     settings = {
       http = {
-        address = "0.0.0.0:3000";
+        # no users configured: only nginx and ssh tunnels may reach the writable UI
+        address = "127.0.0.1:3000";
       };
       dns = {
         bind_hosts = [ "0.0.0.0" ];
@@ -73,7 +74,31 @@ in
     };
   };
 
-  # Open DNS (53) and HTTP Web Admin (80, 3000) ports
-  networking.firewall.allowedTCPPorts = [ 53 80 3000 ];
+  # Read-only web UI. AdGuard has no read-only role, but its API only changes state through
+  # POST/PUT/DELETE, so letting GET through is enough to monitor.
+  services.nginx = {
+    enable = true;
+    recommendedProxySettings = true;
+    virtualHosts."adguard" = {
+      default = true;
+      locations."/" = {
+        proxyPass = "http://127.0.0.1:3000";
+        # The UI takes any 403 for an expired session and jumps to /login.html, so refuse writes with 405.
+        extraConfig = ''
+          limit_except GET { deny all; }
+          error_page 403 = @readonly;
+        '';
+      };
+      locations."@readonly".return = "405 'read-only, change it in nix-config'";
+      # update check, sent as a POST on every page load
+      locations."= /control/version.json".proxyPass = "http://127.0.0.1:3000";
+      # there are no users to log in as, "Sign out" would otherwise strand you here
+      locations."= /login.html".return = "302 /";
+      # a lookup despite being a POST, the dashboard and query log use it for client names
+      locations."= /control/clients/search".proxyPass = "http://127.0.0.1:3000";
+    };
+  };
+
+  networking.firewall.allowedTCPPorts = [ 53 80 ];
   networking.firewall.allowedUDPPorts = [ 53 ];
 }
