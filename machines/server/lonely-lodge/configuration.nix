@@ -82,6 +82,10 @@
       WorkingDirectory = "/etc/logging";
       EnvironmentFile = [ "-${config.sops.templates."grafana-env".path}" ];
       ExecStartPre = [
+        # Docker restarts leftover containers on its own, and `up` reuses them. Their mounts would still point
+        # at the config directories deleted below, and grafana drops every dashboard whose file is gone.
+        "${pkgs.docker-compose}/bin/docker-compose down"
+
         # Ensure directories exist
         "${pkgs.coreutils}/bin/mkdir -p /logs/loki"
         "${pkgs.coreutils}/bin/mkdir -p /logs/grafana"
