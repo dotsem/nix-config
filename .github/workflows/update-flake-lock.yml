@@ -68,8 +68,10 @@ jobs:
           git commit -m "chore: update flake inputs (${NAME})" flake.lock
           git push --force origin "$branch"
 
-          if gh pr view "$branch" > /dev/null 2>&1; then
-            gh pr edit "$branch" --body-file update.log
+          # not `gh pr view <branch>`: it also matches merged PRs, and the branch name is reused every run
+          pr=$(gh pr list --head "$branch" --base main --state open --json number --jq '.[0].number // empty')
+          if [ -n "$pr" ]; then
+            gh pr edit "$pr" --body-file update.log
           else
             gh pr create --base main --head "$branch" \
               --title "chore: update flake inputs (${NAME})" --body-file update.log

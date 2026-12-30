@@ -36,6 +36,8 @@ jobs:
 
   flake-checker:
     name: flake-checker (stale or EOL nixpkgs)
+    # each bump PR updates one nixpkgs input, so it would fail on the other one being stale
+    if: ${{ !startsWith(github.head_ref, 'automation/flake-lock-') }}
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     permissions:
