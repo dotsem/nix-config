@@ -70,7 +70,7 @@
         ] ++ extraModules;
       };
 
-      desktops = {
+      nixosDesktops = {
         nasaPC = [ ./machines/desktop/nasaPC/configuration.nix ];
         toasterBTW = [ ./machines/desktop/toasterBTW/configuration.nix ];
         testLaptop = [ ./machines/desktop/testLaptop/configuration.nix ];
@@ -81,7 +81,7 @@
       minimalDesktops = nixpkgs.lib.mapAttrs' (name: modules:
         nixpkgs.lib.nameValuePair "${name}-minimal"
           (mkDesktop (modules ++ [ { custom.desktop.fullProfile.enable = false; } ]))
-      ) desktops;
+      ) nixosDesktops;
 
       # isolated agent hosts: unstable (t3code/codex), no nixos/core or nixos/server
       mkAgentHost = extraModules: nixpkgs.lib.nixosSystem {
@@ -94,7 +94,7 @@
       };
     in
     {
-      nixosConfigurations = nixpkgs.lib.mapAttrs (_: mkDesktop) desktops // minimalDesktops // {
+      nixosConfigurations = nixpkgs.lib.mapAttrs (_: mkDesktop) nixosDesktops // minimalDesktops // {
         tilted-towers = mkAgentHost [ ./machines/server/tilted-towers/configuration.nix ];
 
         retail-row = mkServer [
@@ -180,7 +180,7 @@
           specialArgs = { inherit inputs; };
           modules = [
             ./darwin
-            ./machines/darwin/macNbolognaise/configuration.nix
+            ./machines/desktop/macNbolognaise/configuration.nix
           ];
         };
       };

@@ -29,7 +29,7 @@ This repository uses NixOS 26.05 and the following declarative tools:
 ├── lib/                   # Infrastructure configuration helpers
 │   └── hosts.nix          # Static IP definitions and network topology mappings
 ├── machines/              # Host-specific configurations
-│   ├── desktop/           # Workstation and laptop host configurations (nasaPC, toasterBTW)
+│   ├── desktop/           # Workstation and laptop host configurations (nasaPC, toasterBTW, macNbolognaise)
 │   └── server/            # LXC and VM server configurations (adguard-home, lonely-lodge, retail-row, tailscale)
 ├── nixos/                 # Linux only
 │   ├── core/              # Every Linux host: users, SSH, firewall, boot, locale
@@ -68,7 +68,7 @@ To add a package, pick the row whose checkmarks match the hosts that need it.
 | :--- | :--- | :--- | :--- | :--- |
 | **nasaPC** | Desktop | Dynamic (DHCP) | High-performance workstation. NVIDIA proprietary drivers, Steam, GameMode optimizations. | `machines/desktop/nasaPC` |
 | **toasterBTW** | Workstation | Dynamic (DHCP) | Mobile laptop setup. TLP power management, Intel/NVIDIA hybrid graphics (PRIME offloading), thermald. | `machines/desktop/toasterBTW` |
-| **macNbolognaise** | MacBook (nix-darwin) | Dynamic (DHCP) | Apple Silicon laptop. CLI tools and app list shared with the Linux desktops through `common/desktop`, GUI apps as Homebrew casks via nix-homebrew. Switch locally with `just mac`. | `machines/darwin/macNbolognaise` |
+| **macNbolognaise** | MacBook (nix-darwin) | Dynamic (DHCP) | Apple Silicon laptop. CLI tools and app list shared with the Linux desktops through `common/desktop`, GUI apps as Homebrew casks via nix-homebrew. Switch locally with `just mac`. | `machines/desktop/macNbolognaise` |
 | **adguard-home** | Server (LXC) | `192.168.10.100` | Primary DNS resolution and ad-blocking server (on rebootvan). | `machines/server/adguard-home` |
 | **adguard-home-zp** | Server (LXC) | `192.168.10.150` | Secondary DNS resolution and ad-blocking server (on zeropoint). | `machines/server/adguard-home` |
 | **lobby** | Server (LXC) | `192.168.10.101` | Central homelab gateway dashboard (Homepage), Gatus status monitoring, ntfy push notification server, and Healthchecks.io heartbeat ping. | `machines/server/lobby` |

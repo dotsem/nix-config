@@ -69,7 +69,7 @@ These guidelines govern all AI interactions within this repository. Adhere stric
 │   └── disko-config.nix   # Declarative disk layouts
 ├── darwin/                # macOS only: Homebrew, system defaults, launchd agents
 ├── machines/              # Host-specific definitions
-│   ├── desktop/           # Workstations & laptops (nasaPC, toasterBTW)
+│   ├── desktop/           # Workstations & laptops (nasaPC, toasterBTW, macNbolognaise)
 │   └── server/            # LXCs & VMs (adguard-home, lobby, retail-row, etc.)
 ├── lib/                   # Plain data and helper functions, no settings or package lists
 │   └── hosts.nix          # Single source of truth for static IPs & domains
