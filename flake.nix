@@ -54,7 +54,7 @@
         system = "x86_64-linux";
         specialArgs = { inherit inputs hosts; };
         modules = [
-          ./common/core
+          ./nixos/core
           inputs.sops-nix.nixosModules.sops
         ] ++ extraModules;
       };
@@ -63,9 +63,9 @@
         system = "x86_64-linux";
         specialArgs = { inherit inputs; };
         modules = [
-          ./common/core
-          ./common/desktop
-          ./common/packages
+          ./nixos/core
+          ./nixos/desktop
+          ./nixos/desktop/packages
           inputs.disko.nixosModules.disko
           inputs.sops-nix.nixosModules.sops
         ] ++ extraModules;
@@ -84,7 +84,7 @@
           (mkDesktop (modules ++ [ { custom.desktop.fullProfile.enable = false; } ]))
       ) desktops;
 
-      # isolated agent hosts: unstable (t3code/codex), no common/core or common/server
+      # isolated agent hosts: unstable (t3code/codex), no nixos/core or nixos/server
       mkAgentHost = extraModules: nixpkgs.lib.nixosSystem {
         system = "x86_64-linux";
         specialArgs = { inherit inputs hosts; };
@@ -100,14 +100,14 @@
 
         retail-row = mkServer [
           inputs.disko.nixosModules.disko
-          ./common/disko-config.nix
+          ./nixos/disko-config.nix
           ./machines/server/retail-row/configuration.nix
           { custom.server.description = "production server"; }
         ];
 
         salty-springs = mkServer [
           inputs.disko.nixosModules.disko
-          ./common/disko-config.nix
+          ./nixos/disko-config.nix
           ./machines/server/salty-springs/configuration.nix
           { custom.server.description = "Staging server"; }
         ];
@@ -180,7 +180,7 @@
         macNbolognaise = nix-darwin.lib.darwinSystem {
           specialArgs = { inherit inputs; };
           modules = [
-            ./common/darwin
+            ./darwin
             ./machines/darwin/macNbolognaise/configuration.nix
           ];
         };

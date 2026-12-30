@@ -8,7 +8,7 @@
 }:
 {
   imports = [
-    ./vars.nix
+    ../../common/core/vars.nix
     ./nix.nix
     ./users.nix
     ./networking.nix

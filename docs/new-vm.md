@@ -97,8 +97,8 @@ Don't add `fileSystems` here, disko generates them.
 {
   imports = [
     ./hardware-configuration.nix
-    ../../../common/core/default.nix
-    ../../../common/server/default.nix
+    ../../../nixos/core/default.nix
+    ../../../nixos/server/default.nix
   ];
 
   networking.hostName = "<host>";
@@ -132,7 +132,7 @@ In [`flake.nix`](../flake.nix), under `nixosConfigurations`. A VM needs the two 
 ```nix
 <host> = mkServer [
   inputs.disko.nixosModules.disko
-  ./common/disko-config.nix
+  ./nixos/disko-config.nix
   ./machines/server/<host>/configuration.nix
   { custom.server.description = "What this server does"; }
 ];

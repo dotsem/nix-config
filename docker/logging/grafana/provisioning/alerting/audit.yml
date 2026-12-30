@@ -1,6 +1,6 @@
 apiVersion: 1
 
-# auditd records shipped by alloy (common/server/monitoring.nix). Reads by the
+# auditd records shipped by alloy (nixos/server/monitoring.nix). Reads by the
 # pam/login helpers are excluded by exe; tune the regex if a legit reader shows up.
 contactPoints:
   - orgId: 1

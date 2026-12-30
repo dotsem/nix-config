@@ -1,12 +1,12 @@
 { config, pkgs, lib, inputs, ... }: {
   config = {
     environment.systemPackages = map (app: app.nix)
-      (builtins.filter (app: app ? nix) (import ../../lib/packages/apps.nix {
+      (builtins.filter (app: app ? nix) (import ../../../common/desktop/apps.nix {
         inherit pkgs inputs;
         fullProfile = config.custom.desktop.fullProfile.enable;
       }))
     ++ (with pkgs; [
-      # linux-only desktop base; apps shared with darwin live in lib/packages/apps.nix
+      # linux-only desktop base; apps shared with darwin live in common/desktop/apps.nix
       networkmanager-openvpn
       mousepad
 

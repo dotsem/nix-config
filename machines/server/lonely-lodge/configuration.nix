@@ -9,8 +9,8 @@
 {
   imports = [
     (modulesPath + "/virtualisation/proxmox-lxc.nix")
-    ../../../common/core/default.nix
-    ../../../common/server/default.nix
+    ../../../nixos/core/default.nix
+    ../../../nixos/server/default.nix
   ];
 
   # Requirement for NixOS configurations (even containers) to define a root filesystem

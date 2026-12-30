@@ -1,6 +1,6 @@
 { config, pkgs, ... }: {
   imports = [
-    ../core/vars.nix
+    ../common/core/vars.nix
     ./packages.nix
     ./homebrew.nix
     ./apps.nix

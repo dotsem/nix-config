@@ -5,7 +5,6 @@
     ./hardware.nix
     ./limine.nix
     ./services.nix
-    ./packages.nix
     ./user.nix
     ./fonts.nix
     ./virtualization.nix

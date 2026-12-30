@@ -15,7 +15,7 @@ Placeholders used below:
 
 ## Before you start
 
-- **Private key** for one of the root keys in [`common/core/users.nix`](../common/core/users.nix). Password login over SSH is off.
+- **Private key** for one of the root keys in [`nixos/core/users.nix`](../nixos/core/users.nix). Password login over SSH is off.
 - **Your sops key**, so you can edit secrets again later. On the Mac it comes from the Keychain through `SOPS_AGE_KEY_CMD`.
 - **An `x86_64-linux` builder.** `just build-template` and `just rebuild` build on the machine you run them from. See [Deploying from the Mac](#deploying-from-the-mac).
 
@@ -109,7 +109,7 @@ Replace the example content with the full hash, not the plaintext password:
 sem_password: $6$...
 ```
 
-`sem_password` is mandatory: [`common/server/sops.nix`](../common/server/sops.nix) reads it on every server that imports `common/server`.
+`sem_password` is mandatory: [`nixos/server/sops.nix`](../nixos/server/sops.nix) reads it on every server that imports `nixos/server`.
 
 ## 5. Write the configuration
 
@@ -120,8 +120,8 @@ sem_password: $6$...
 {
   imports = [
     (modulesPath + "/virtualisation/proxmox-lxc.nix")
-    ../../../common/core/default.nix
-    ../../../common/server/default.nix
+    ../../../nixos/core/default.nix
+    ../../../nixos/server/default.nix
   ];
 
   # NixOS requires a root filesystem; Proxmox provides the real one
@@ -189,7 +189,7 @@ ssh sem@<ip>    # then run `sudo true` to test the password from sops
 - **Extra mount points on an LXC** are skipped unless **Backup** is ticked on the mount point itself, under **Resources**.
 - **Run the job once** and check that the new ID shows up in the backup storage.
 
-Logs need no registration: Alloy ships them to Loki from every host that imports `common/server`.
+Logs need no registration: Alloy ships them to Loki from every host that imports `nixos/server`.
 
 ## Deploying from the Mac
 

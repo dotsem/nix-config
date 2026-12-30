@@ -3,7 +3,7 @@
 #   cask: the homebrew cask on darwin (casks keep spotlight and macos permission prompts working)
 #   full: only with custom.desktop.fullProfile.enable
 #   reason: why there is no linux package, required when nix is missing
-# OS-specific tools stay in common/packages/desktop.nix and common/darwin/homebrew.nix.
+# OS-specific tools stay in nixos/desktop/packages/apps.nix and darwin/homebrew.nix.
 { pkgs, inputs, fullProfile }:
 let
   apps = [
@@ -56,6 +56,6 @@ let
   unexplained = builtins.filter (app: !(app ? nix) && !(app ? reason)) apps;
 in
 if unexplained != [ ] then
-  throw "lib/packages/apps.nix: add a nix package or a reason for: ${toString (map (app: app.cask) unexplained)}"
+  throw "common/desktop/apps.nix: add a nix package or a reason for: ${toString (map (app: app.cask) unexplained)}"
 else
   builtins.filter (app: fullProfile || !(app.full or false)) apps

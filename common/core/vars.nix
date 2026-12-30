@@ -10,7 +10,7 @@
       default = "https://github.com/dotsem/dotfiles.git";
       description = "URL of the user dotfiles git repository";
     };
-    # shared by NixOS desktops and darwin: both read it through lib/packages/apps.nix
+    # shared by NixOS desktops and darwin: both read it through common/desktop/apps.nix
     desktop.fullProfile.enable = lib.mkOption {
       type = lib.types.bool;
       default = true;

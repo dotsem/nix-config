@@ -1,6 +1,6 @@
 { config, pkgs, inputs, ... }:
 let
-  apps = import ../../lib/packages/apps.nix {
+  apps = import ../common/desktop/apps.nix {
     inherit pkgs inputs;
     fullProfile = config.custom.desktop.fullProfile.enable;
   };

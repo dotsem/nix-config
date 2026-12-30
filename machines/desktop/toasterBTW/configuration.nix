@@ -1,8 +1,8 @@
 { config, pkgs, lib, ... }: {
   imports = [
     ./hardware-configuration.nix
-    ../../../common/disko-config.nix
-    ../../../common/desktop/laptop.nix
+    ../../../nixos/disko-config.nix
+    ../../../nixos/desktop/laptop.nix
   ];
 
   networking.hostName = "toasterBTW";
