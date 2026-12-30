@@ -42,6 +42,26 @@ This repository uses NixOS 26.05 and the following declarative tools:
 └── .sops.yaml             # SOPS recipient key mapping and encryption scope rules
 ```
 
+## Package Distribution
+
+| Packages from | Mac | Linux desktops | Servers |
+| :--- | :---: | :---: | :---: |
+| **Common** | | | |
+| `common/core`: git, vim, tmux, sops | ✅ | ✅ | ✅ |
+| `common/desktop`: CLI tools, fonts, GUI apps | ✅ | ✅ | |
+| **Target specific** | | | |
+| `darwin`: Mac-only casks | ✅ | | |
+| `nixos/core`: hardware and network tools | | ✅ | ✅ |
+| `nixos/desktop`: Wayland tools, Linux-only apps | | ✅ | |
+| `nixos/server`: security scanners | | | ✅ |
+
+To add a package, pick the row whose checkmarks match the hosts that need it.
+
+- **GUI apps** are listed once in `common/desktop/apps.nix`. Linux installs the `nix` package; the Mac installs the `cask`, or the `nix` package if there is no cask.
+- **Heavy apps** (`full = true`, plus the `fullProfile` list in `nixos/desktop/packages/apps.nix`) are left out of the `<host>-minimal` outputs.
+- **Single-host packages** go in that host's directory under `machines/`.
+- **`tilted-towers`** picks its modules by hand, so it doesn't get everything in the Servers column.
+
 ## Host Matrix
 
 | Host Name | Target Type | Static IP | Purpose & Specifications | Configuration Path |
