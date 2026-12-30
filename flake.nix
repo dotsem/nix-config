@@ -54,12 +54,36 @@
         system = "x86_64-linux";
         specialArgs = { inherit inputs hosts; };
         modules = [
-          ./common/core
+          ./nixos/core
           inputs.sops-nix.nixosModules.sops
         ] ++ extraModules;
       };
 
-      # isolated agent hosts: unstable (t3code/codex), no common/core or common/server
+      mkDesktop = extraModules: nixpkgs.lib.nixosSystem {
+        system = "x86_64-linux";
+        specialArgs = { inherit inputs; };
+        modules = [
+          ./nixos/core
+          ./nixos/desktop
+          inputs.disko.nixosModules.disko
+          inputs.sops-nix.nixosModules.sops
+        ] ++ extraModules;
+      };
+
+      nixosDesktops = {
+        nasaPC = [ ./machines/desktop/nasaPC/configuration.nix ];
+        toasterBTW = [ ./machines/desktop/toasterBTW/configuration.nix ];
+        testLaptop = [ ./machines/desktop/testLaptop/configuration.nix ];
+      };
+
+      # <host>-minimal skips the heavy apps so the first install is fast. The hostname stays
+      # <host>, so the next rebuild picks the full config.
+      minimalDesktops = nixpkgs.lib.mapAttrs' (name: modules:
+        nixpkgs.lib.nameValuePair "${name}-minimal"
+          (mkDesktop (modules ++ [ { custom.desktop.fullProfile.enable = false; } ]))
+      ) nixosDesktops;
+
+      # isolated agent hosts: unstable (t3code/codex), no nixos/core or nixos/server
       mkAgentHost = extraModules: nixpkgs.lib.nixosSystem {
         system = "x86_64-linux";
         specialArgs = { inherit inputs hosts; };
@@ -70,58 +94,19 @@
       };
     in
     {
-      nixosConfigurations = {
+      nixosConfigurations = nixpkgs.lib.mapAttrs (_: mkDesktop) nixosDesktops // minimalDesktops // {
         tilted-towers = mkAgentHost [ ./machines/server/tilted-towers/configuration.nix ];
-
-        nasaPC = nixpkgs.lib.nixosSystem {
-          system = "x86_64-linux";
-          specialArgs = { inherit inputs; };
-          modules = [
-            ./common/core
-            ./common/desktop
-            ./common/packages
-            inputs.disko.nixosModules.disko
-            inputs.sops-nix.nixosModules.sops
-            ./machines/desktop/nasaPC/configuration.nix
-          ];
-        };
-
-        toasterBTW = nixpkgs.lib.nixosSystem {
-          system = "x86_64-linux";
-          specialArgs = { inherit inputs; };
-          modules = [
-            ./common/core
-            ./common/desktop
-            ./common/packages
-            inputs.disko.nixosModules.disko
-            inputs.sops-nix.nixosModules.sops
-            ./machines/desktop/toasterBTW/configuration.nix
-          ];
-        };
-
-        testLaptop = nixpkgs.lib.nixosSystem {
-          system = "x86_64-linux";
-          specialArgs = { inherit inputs; };
-          modules = [
-            ./common/core
-            ./common/desktop
-            ./common/packages
-            inputs.disko.nixosModules.disko
-            inputs.sops-nix.nixosModules.sops
-            ./machines/desktop/testLaptop/configuration.nix
-          ];
-        };
 
         retail-row = mkServer [
           inputs.disko.nixosModules.disko
-          ./common/disko-config.nix
+          ./nixos/disko-config.nix
           ./machines/server/retail-row/configuration.nix
           { custom.server.description = "production server"; }
         ];
 
         salty-springs = mkServer [
           inputs.disko.nixosModules.disko
-          ./common/disko-config.nix
+          ./nixos/disko-config.nix
           ./machines/server/salty-springs/configuration.nix
           { custom.server.description = "Staging server"; }
         ];
@@ -194,8 +179,8 @@
         macNbolognaise = nix-darwin.lib.darwinSystem {
           specialArgs = { inherit inputs; };
           modules = [
-            ./common/darwin
-            ./machines/darwin/macNbolognaise/configuration.nix
+            ./darwin
+            ./machines/desktop/macNbolognaise/configuration.nix
           ];
         };
       };

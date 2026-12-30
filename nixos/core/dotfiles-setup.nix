@@ -4,7 +4,13 @@ let
   progDirs = import ../../lib/prog-dirs.nix lib;
 in
 {
-  systemd.user.services.dotfiles-setup = {
+  options.custom.isDesktop = lib.mkOption {
+    type = lib.types.bool;
+    default = false;
+    description = "Whether this system is a desktop workstation";
+  };
+
+  config.systemd.user.services.dotfiles-setup = {
     description = "Create user directory structures and sync dotfiles via GNU Stow";
     wantedBy = [ "default.target" ];
     restartIfChanged = false;

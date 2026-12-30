@@ -18,12 +18,10 @@ This repository uses NixOS 26.05 and the following declarative tools:
 
 ```
 .
-├── common/                # Shared NixOS modules
-│   ├── core/              # Global baseline (user accounts, shell settings, SSH keys, boot settings)
-│   ├── desktop/           # Graphical environments, audio, display managers, virtualization
-│   ├── server/            # Hardened baseline, security profiles, monitoring agents
-│   ├── packages/          # System-wide package definitions and profile toggle states
-│   └── disko-config.nix   # Declarative disk partition layouts
+├── common/                # Shared by macOS and Linux
+│   ├── core/              # Every host: shell, nix settings, baseline packages, sops tools
+│   └── desktop/           # Every desktop: GUI app list (apps.nix), CLI tools, fonts
+├── darwin/                # macOS only: Homebrew, system defaults, launchd agents
 ├── devshell/              # Language-specific devshell configurations
 │   └── flake.nix          # Flake outputs for Rust, Go, Python, Web, Flutter, C/C++, C#, Java, PHP
 ├── docker/                # Multi-container orchestration configurations
@@ -31,13 +29,38 @@ This repository uses NixOS 26.05 and the following declarative tools:
 ├── lib/                   # Infrastructure configuration helpers
 │   └── hosts.nix          # Static IP definitions and network topology mappings
 ├── machines/              # Host-specific configurations
-│   ├── desktop/           # Workstation and laptop host configurations (nasaPC, toasterBTW)
+│   ├── desktop/           # Workstation and laptop host configurations (nasaPC, toasterBTW, macNbolognaise)
 │   └── server/            # LXC and VM server configurations (adguard-home, lonely-lodge, retail-row, tailscale)
-├── scripts/               # Operational automation scripts (devshell setup, profile toggle, git hooks)
+├── nixos/                 # Linux only
+│   ├── core/              # Every Linux host: users, SSH, firewall, boot, locale
+│   ├── desktop/           # Graphical environments, audio, virtualization, Linux-only apps
+│   ├── server/            # Hardened baseline, security profiles, monitoring agents
+│   └── disko-config.nix   # Declarative disk partition layouts
+├── scripts/               # Operational automation scripts (devshell setup, git hooks)
 │   └── env-catcher/       # Secret & .env discovery and backup utility ([README](scripts/env-catcher/README.md))
 ├── flake.nix              # Main flake entrypoint defining nixosConfigurations
 └── .sops.yaml             # SOPS recipient key mapping and encryption scope rules
 ```
+
+## Package Distribution
+
+| Packages from | Mac | Linux desktops | Servers |
+| :--- | :---: | :---: | :---: |
+| **Common** | | | |
+| `common/core`: git, vim, tmux, sops | ✅ | ✅ | ✅ |
+| `common/desktop`: CLI tools, fonts, GUI apps | ✅ | ✅ | |
+| **Target specific** | | | |
+| `darwin`: Mac-only casks | ✅ | | |
+| `nixos/core`: hardware and network tools | | ✅ | ✅ |
+| `nixos/desktop`: Wayland tools, Linux-only apps | | ✅ | |
+| `nixos/server`: security scanners | | | ✅ |
+
+To add a package, pick the row whose checkmarks match the hosts that need it.
+
+- **GUI apps** are listed once in `common/desktop/apps.nix`. Linux installs the `nix` package; the Mac installs the `cask`, or the `nix` package if there is no cask.
+- **Heavy apps** (`full = true`, plus the `fullProfile` list in `nixos/desktop/packages/apps.nix`) are left out of the `<host>-minimal` outputs.
+- **Single-host packages** go in that host's directory under `machines/`.
+- **`tilted-towers`** picks its modules by hand, so it doesn't get everything in the Servers column.
 
 ## Host Matrix
 
@@ -45,7 +68,7 @@ This repository uses NixOS 26.05 and the following declarative tools:
 | :--- | :--- | :--- | :--- | :--- |
 | **nasaPC** | Desktop | Dynamic (DHCP) | High-performance workstation. NVIDIA proprietary drivers, Steam, GameMode optimizations. | `machines/desktop/nasaPC` |
 | **toasterBTW** | Workstation | Dynamic (DHCP) | Mobile laptop setup. TLP power management, Intel/NVIDIA hybrid graphics (PRIME offloading), thermald. | `machines/desktop/toasterBTW` |
-| **macNbolognaise** | MacBook (nix-darwin) | Dynamic (DHCP) | Apple Silicon laptop. Shared CLI package lists from `lib/packages`, GUI apps as Homebrew casks via nix-homebrew. Switch locally with `just mac`. | `machines/darwin/macNbolognaise` |
+| **macNbolognaise** | MacBook (nix-darwin) | Dynamic (DHCP) | Apple Silicon laptop. CLI tools and app list shared with the Linux desktops through `common/desktop`, GUI apps as Homebrew casks via nix-homebrew. Switch locally with `just mac`. | `machines/desktop/macNbolognaise` |
 | **adguard-home** | Server (LXC) | `192.168.10.100` | Primary DNS resolution and ad-blocking server (on rebootvan). | `machines/server/adguard-home` |
 | **adguard-home-zp** | Server (LXC) | `192.168.10.150` | Secondary DNS resolution and ad-blocking server (on zeropoint). | `machines/server/adguard-home` |
 | **lobby** | Server (LXC) | `192.168.10.101` | Central homelab gateway dashboard (Homepage), Gatus status monitoring, ntfy push notification server, and Healthchecks.io heartbeat ping. | `machines/server/lobby` |
@@ -57,7 +80,7 @@ This repository uses NixOS 26.05 and the following declarative tools:
 | **greasy-grove** | Server (LXC) | `192.168.10.105` | Kitchen, inventory & pantry logistics server hosting Homebox and KitchenOwl. | `machines/server/greasy-grove` |
 | **risky-reels** | Server (LXC) | `192.168.10.106` | Jellyfin media streaming server with VA-API hardware transcoding (on supplydrop). | `machines/server/risky-reels` |
 | **the-vault** | Server (LXC) | `192.168.10.109` | PrivateBin zero-knowledge, burn-after-reading secret sharing at `privatebin.dotsem.be`. | `machines/server/the-vault` |
-| **tilted-towers** | Server (VM) | `192.168.10.112` | Isolated AI agent host: per-agent users with optional GitHub App identities, T3 Code + Codex, rootless podman, tailnet-only access, egress limited to the internet and greasy-grove. Does not use `common/core` or `common/server`. | `machines/server/tilted-towers` |
+| **tilted-towers** | Server (VM) | `192.168.10.112` | Isolated AI agent host: per-agent users with optional GitHub App identities, T3 Code + Codex, rootless podman, tailnet-only access, egress limited to the internet and greasy-grove. Imports only selected modules from `common/core`, `nixos/core` and `nixos/server`. | `machines/server/tilted-towers` |
 | **tailscale** | Server (LXC) | `192.168.10.110` | Secure remote access subnet router and exit node. | `machines/server/tailscale` |
 
 ## Getting Started & Workflows
@@ -126,17 +149,13 @@ just rebuild <host> boot --ip <target-ip>
 
 To deploy NixOS onto a target machine over SSH using `nixos-anywhere`:
 
-1. **Disable heavy desktop profiles for fast bootstrapping**:
+1. **Execute remote installation**. Desktops have a `<host>-minimal` output without the heavy apps, for a faster first install:
    ```bash
-   just bootstrap-prep
+   just install <host>-minimal <target-ip>   # desktop
+   just install <host> <target-ip>           # server
    ```
 
-2. **Execute remote installation**:
-   ```bash
-   just install <host> <target-ip>
-   ```
-
-3. **Activate full package profile & finalize deployment**:
+2. **Switch a desktop to its full configuration**:
    * Remote targets:
      ```bash
      just post-install <host> <target-ip>

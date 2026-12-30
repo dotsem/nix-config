@@ -15,7 +15,7 @@ These guidelines govern all AI interactions within this repository. Adhere stric
 ### 1.2. Always Plan Before Acting
 - Analyze existing host topology, module hierarchy, and dependencies before modifying code.
 - Formulate a clear, structured plan outlining affected files, new options, and potential side-effects before implementing changes.
-- Ensure architectural alignment across shared modules (`common/`) and target machine configurations (`machines/`).
+- Ensure architectural alignment across shared modules (`common/`, `nixos/`, `darwin/`) and target machine configurations (`machines/`).
 
 ### 1.3. Leverage Nix MCP for Verification
 - **Always verify packages and options using the Nix MCP server** (`nix` and `nix_versions` tools).
@@ -50,7 +50,7 @@ These guidelines govern all AI interactions within this repository. Adhere stric
 - **Comment Style**: Keep short inline comments lowercase. Use capitalized sentences only for multi-line contextual explanations.
 
 ### 1.8. DRY Principles & Modularity (< 300 Lines Limit)
-- **DRY (Don't Repeat Yourself)**: Extract shared logic into reusable modules under `common/` instead of duplicating across host configurations.
+- **DRY (Don't Repeat Yourself)**: Extract shared logic into reusable modules instead of duplicating across host configurations. Code goes in `common/` only when macOS uses it too; Linux-only code goes in `nixos/`, macOS-only code in `darwin/`.
 - **File Limit**: Strict ceiling of **300 lines per file**. If a configuration grows too large, decouple it into logical sub-modules (e.g., `hardware.nix`, `services.nix`, `network.nix`).
 
 ---
@@ -59,16 +59,19 @@ These guidelines govern all AI interactions within this repository. Adhere stric
 
 ```
 .
-├── common/                # Shared reusable NixOS modules
-│   ├── core/              # Global baseline (users, SSH, shell, boot)
-│   ├── desktop/           # Desktop environments, audio, display managers
+├── common/                # Shared by macOS and Linux
+│   ├── core/              # Every host: shell, nix settings, baseline packages, sops tools
+│   └── desktop/           # Every desktop: GUI app list (apps.nix), CLI tools, fonts
+├── nixos/                 # Linux only
+│   ├── core/              # Every Linux host: users, SSH, firewall, boot, locale
+│   ├── desktop/           # Desktop environments, audio, display managers, Linux-only apps
 │   ├── server/            # Hardened server baseline, telemetry agents
-│   ├── packages/          # Shared system package profiles
 │   └── disko-config.nix   # Declarative disk layouts
+├── darwin/                # macOS only: Homebrew, system defaults, launchd agents
 ├── machines/              # Host-specific definitions
-│   ├── desktop/           # Workstations & laptops (nasaPC, toasterBTW)
+│   ├── desktop/           # Workstations & laptops (nasaPC, toasterBTW, macNbolognaise)
 │   └── server/            # LXCs & VMs (adguard-home, lobby, retail-row, etc.)
-├── lib/
+├── lib/                   # Plain data and helper functions, no settings or package lists
 │   └── hosts.nix          # Single source of truth for static IPs & domains
 ├── devshell/              # Flake devshell environments for languages & tools
 ├── docker/                # Multi-container orchestration (e.g., telemetry stack)

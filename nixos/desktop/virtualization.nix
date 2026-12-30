@@ -18,10 +18,6 @@
     };
   };
 
-  environment.systemPackages = with pkgs; [
-    android-tools
-  ];
-
   # Dynamically add the custom user to required virtualization groups
   users.users.${config.custom.username}.extraGroups = [
     "docker"

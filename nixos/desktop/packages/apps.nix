@@ -1,16 +1,12 @@
 { config, pkgs, lib, inputs, ... }: {
-  imports = [
-    ./profile-state.nix
-  ];
-
   config = {
     environment.systemPackages = map (app: app.nix)
-      (builtins.filter (app: app ? nix) (import ../../lib/packages/apps.nix {
+      (builtins.filter (app: app ? nix) (import ../../../common/desktop/apps.nix {
         inherit pkgs inputs;
         fullProfile = config.custom.desktop.fullProfile.enable;
       }))
     ++ (with pkgs; [
-      # linux-only desktop base; apps shared with darwin live in lib/packages/apps.nix
+      # linux-only desktop base; apps shared with darwin live in common/desktop/apps.nix
       networkmanager-openvpn
       mousepad
 
@@ -56,22 +52,11 @@
       blueman
     ]) ++ (lib.optionals config.custom.desktop.fullProfile.enable (with pkgs; [
       # heavy / secondary applications
-      # editors & ides
-      android-studio
-      flutter
-      postman
-      insomnia
-      jetbrains-toolbox
-
       # productivity & office
-      libreoffice-still
-      obsidian
       qalculate-gtk
-      staruml
 
       # media & audio creation
       ardour
-      audacity
       cava
       easyeffects
       crosspipe
@@ -79,24 +64,18 @@
       celluloid
       openshot-qt
 
-      # graphics & 3d tools
-      blender
+      # graphics tools
       feh
-      gimp
       imagemagick
       loupe
 
-      # gaming & emulation
+      # gaming
       lutris
-      prismlauncher
 
       # remote access & diagnostics
       remmina
       tmog
       bitwarden-cli
-
-      # flashing & hardware utilities
-      rpi-imager
 
       # virtualization management
       virt-manager
