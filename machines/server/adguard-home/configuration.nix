@@ -83,8 +83,17 @@ in
       default = true;
       locations."/" = {
         proxyPass = "http://127.0.0.1:3000";
-        extraConfig = "limit_except GET { deny all; }";
+        # The UI takes any 403 for an expired session and jumps to /login.html, so refuse writes with 405.
+        extraConfig = ''
+          limit_except GET { deny all; }
+          error_page 403 = @readonly;
+        '';
       };
+      locations."@readonly".return = "405 'read-only, change it in nix-config'";
+      # update check, sent as a POST on every page load
+      locations."= /control/version.json".proxyPass = "http://127.0.0.1:3000";
+      # there are no users to log in as, "Sign out" would otherwise strand you here
+      locations."= /login.html".return = "302 /";
       # a lookup despite being a POST, the dashboard and query log use it for client names
       locations."= /control/clients/search".proxyPass = "http://127.0.0.1:3000";
     };
