@@ -43,6 +43,7 @@ services:
       - /logs/config/grafana/dashboards:/var/lib/grafana/dashboards
     environment:
       - GF_SECURITY_ADMIN_PASSWORD=${GRAFANA_PASSWORD:?GRAFANA_PASSWORD must be provided}
+      - NTFY_TOKEN=${NTFY_TOKEN:?NTFY_TOKEN must be provided}
     restart: unless-stopped
     depends_on:
       - prometheus

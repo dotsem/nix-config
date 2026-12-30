@@ -25,8 +25,12 @@
   sops.secrets.grafana_admin_password = {
     restartUnits = [ "logging-stack.service" ];
   };
+  sops.secrets.ntfy_publisher_token = {
+    restartUnits = [ "logging-stack.service" ];
+  };
   sops.templates."grafana-env".content = ''
     GRAFANA_PASSWORD=${config.sops.placeholder.grafana_admin_password}
+    NTFY_TOKEN=${config.sops.placeholder.ntfy_publisher_token}
   '';
 
   # Enable Docker for the logging stack
@@ -44,6 +48,7 @@
     "logging/prometheus.yml".source = ../../../docker/logging/prometheus.yml;
     "logging/grafana/provisioning/dashboards/dashboards.yml".source = ../../../docker/logging/grafana/provisioning/dashboards/dashboards.yml;
     "logging/grafana/provisioning/datasources/datasources.yml".source = ../../../docker/logging/grafana/provisioning/datasources/datasources.yml;
+    "logging/grafana/provisioning/alerting/audit.yml".source = ../../../docker/logging/grafana/provisioning/alerting/audit.yml;
     "logging/grafana/dashboards/gostrategy.json".source = ../../../docker/logging/grafana/dashboards/gostrategy.json;
     "logging/grafana/dashboards/server-snack.json".source = ../../../docker/logging/grafana/dashboards/server-snack.json;
   };
@@ -68,6 +73,7 @@
       config.environment.etc."logging/prometheus.yml".source
       config.environment.etc."logging/grafana/provisioning/dashboards/dashboards.yml".source
       config.environment.etc."logging/grafana/provisioning/datasources/datasources.yml".source
+      config.environment.etc."logging/grafana/provisioning/alerting/audit.yml".source
       config.environment.etc."logging/grafana/dashboards/gostrategy.json".source
       config.environment.etc."logging/grafana/dashboards/server-snack.json".source
     ];

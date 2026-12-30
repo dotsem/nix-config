@@ -7,6 +7,7 @@
 }:
 let
   yaml = pkgs.formats.yaml { };
+  dns = import ../../../lib/dns.nix;
 
   defaultAlerts = [
     {
@@ -44,6 +45,7 @@ let
             url = "http://127.0.0.1:8090";
             topic = "alerts";
             priority = 4;
+            token = "\${NTFY_TOKEN}";
           };
         };
         inherit endpoints;
@@ -65,6 +67,7 @@ let
         Group = name;
         Restart = "on-failure";
         ExecStart = "${pkgs.gatus}/bin/gatus";
+        EnvironmentFile = config.sops.templates."ntfy-publisher-env".path;
         StateDirectory = name;
         SyslogIdentifier = name;
         AmbientCapabilities = "CAP_NET_RAW";
@@ -134,14 +137,14 @@ let
         {
           name = "AdGuard Home (Reboot Van)";
           group = "Core Infrastructure";
-          url = "http://${hosts.adguard-home.ip}:3000/login.html";
+          url = "http://${hosts.adguard-home.ip}:3000";
           interval = "1m";
           conditions = [ "[STATUS] == 200" ];
         }
         {
           name = "AdGuard Home (Zero Point)";
           group = "Core Infrastructure";
-          url = "http://${hosts.adguard-home-zp.ip}:3000/login.html";
+          url = "http://${hosts.adguard-home-zp.ip}:3000";
           interval = "1m";
           conditions = [ "[STATUS] == 200" ];
         }
@@ -229,11 +232,15 @@ let
       enableAlerting = false;
       endpoints = [
         {
-          name = "Cloudflare DNS";
+          name = "Upstream DNS";
           group = "External DNS";
-          url = "https://1.1.1.1";
+          url = builtins.head dns.resolvers;
+          dns = {
+            query-name = "github.com";
+            query-type = "A";
+          };
           interval = "1m";
-          conditions = [ "[STATUS] == 200" ];
+          conditions = [ "[DNS_RCODE] == NOERROR" ];
         }
         {
           name = "GitHub";
@@ -254,6 +261,8 @@ let
 in
 {
   systemd.services = lib.mapAttrs (name: cfg: mkGatusService cfg) instances;
+
+  sops.templates."ntfy-publisher-env".restartUnits = map (n: "${n}.service") (lib.attrNames instances);
 
   networking.firewall.allowedTCPPorts = [
     4000

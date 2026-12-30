@@ -1,11 +1,4 @@
-{ config, pkgs, ... }: {
-  programs.git = {
-    enable = true;
-    config = {
-      user.name = config.custom.gitName;
-      user.email = config.custom.gitEmail;
-      pull.rebase = false;
-      init.defaultBranch = "main";
-    };
-  };
+{
+  # identity and settings live in the dotfiles repo (shared/git), stowed for every user that wants them
+  programs.git.enable = true;
 }
