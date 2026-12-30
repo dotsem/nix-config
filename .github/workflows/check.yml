@@ -34,6 +34,7 @@ jobs:
       - uses: DeterminateSystems/determinate-nix-action@cd3e3d6d91e9e7ba9b416a3ad5e5ea1fbc2c072f # v3.25.0
       - run: bash scripts/eval-all.sh
       - run: bash scripts/check-remote-build.test.sh
+      - run: nix shell --inputs-from . nixpkgs#parallel nixpkgs#tmux --command bash scripts/rebuild-all.test.sh
 
   flake-checker:
     name: flake-checker (stale or EOL nixpkgs)

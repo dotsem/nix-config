@@ -16,11 +16,13 @@ rebuild host action="switch" force="" ip=shell('nix eval --raw --file lib/hosts.
     {{ if force == "true" { "" } else if arch() == "aarch64" { "bash scripts/check-remote-build.sh " + host + " " + ip } else { "" } }}
     nix run nixpkgs#nixos-rebuild -- {{ action }} --flake .#{{ host }} --target-host root@{{ ip }} {{ if arch() == "aarch64" { "--build-host root@" + ip } else { "" } }} --use-substitutes
 
-# Rebuild every server in parallel; `just --jobs 1 rebuild-all` runs them one by one
-[arg('force', long, value='true')]
+# Rebuild every server in parallel; --jobs 1 runs them one by one, --tmux gives each its own window
+[arg('force', long, value='--force')]
+[arg('jobs', long)]
+[arg('tmux', long, value='--tmux')]
 [group('deploy')]
-[parallel]
-rebuild-all force="": (adguard-home force) (battle-bus force) (greasy-grove force) (lobby force) (lonely-lodge force) (retail-row force) (risky-reels force) (salty-springs force) (tailscale force) (the-vault force) (tilted-towers force)
+rebuild-all force="" tmux="" jobs="0":
+    @bash scripts/rebuild-all.sh {{ force }} {{ tmux }} --jobs {{ jobs }} adguard-home battle-bus greasy-grove lobby lonely-lodge retail-row risky-reels salty-springs tailscale the-vault tilted-towers
 
 # Switch the local mac; nix run also covers the first install, before darwin-rebuild exists
 [group('deploy')]

@@ -89,7 +89,7 @@ These guidelines govern all AI interactions within this repository. Adhere stric
 
 When provisioning or modifying a server target, complete all applicable steps:
 1. **Network Declaration**: Declare the static IP and domain in [`lib/hosts.nix`](file:///home/sem/nix-config/lib/hosts.nix).
-2. **Runner Recipe**: Add the rebuild recipe target to [`justfile`](file:///home/sem/nix-config/justfile) and to the `rebuild-all` dependencies.
+2. **Runner Recipe**: Add the rebuild recipe target to [`justfile`](file:///home/sem/nix-config/justfile) and to the host list in `rebuild-all`.
 3. **Flake Output**: Declare the host configuration in [`flake.nix`](file:///home/sem/nix-config/flake.nix) under `nixosConfigurations`.
 4. **Secrets & Keys**: If the machine uses secrets, convert its SSH host key (`ssh-to-age < /etc/ssh/ssh_host_ed25519_key.pub`), register the Age recipient in [`.sops.yaml`](file:///home/sem/nix-config/.sops.yaml), and create `machines/server/<host>/secrets.yaml`.
 5. **Documentation**: Add the host entry and specifications to the Host Matrix in [`README.md`](file:///home/sem/nix-config/README.md).

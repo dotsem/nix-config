@@ -138,7 +138,10 @@ just tailscale
 
 # Rebuild all server targets in parallel, or one at a time
 just rebuild-all
-just --jobs 1 rebuild-all
+just rebuild-all --jobs 1
+
+# Same, with a tmux window per target; detach with ctrl-b d and the deploys keep running
+just rebuild-all --tmux
 
 # Rebuild any host, optionally with another action or IP
 just rebuild <host>
