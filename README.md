@@ -18,22 +18,24 @@ This repository uses NixOS 26.05 and the following declarative tools:
 
 ```
 .
-├── common/                # Shared NixOS modules
-│   ├── core/              # Global baseline (user accounts, shell settings, SSH keys, boot settings)
-│   ├── desktop/           # Graphical environments, audio, display managers, virtualization
-│   ├── server/            # Hardened baseline, security profiles, monitoring agents
-│   ├── packages/          # NixOS desktop packages (shared app lists live in lib/packages)
-│   └── disko-config.nix   # Declarative disk partition layouts
+├── common/                # Shared by macOS and Linux
+│   ├── core/              # Every host: shell, nix settings, baseline packages, sops tools
+│   └── desktop/           # Every desktop: GUI app list (apps.nix), CLI tools, fonts
+├── darwin/                # macOS only: Homebrew, system defaults, launchd agents
 ├── devshell/              # Language-specific devshell configurations
 │   └── flake.nix          # Flake outputs for Rust, Go, Python, Web, Flutter, C/C++, C#, Java, PHP
 ├── docker/                # Multi-container orchestration configurations
 │   └── logging/           # Central Grafana, Loki, and Prometheus telemetry stack
 ├── lib/                   # Infrastructure configuration helpers
-│   ├── hosts.nix          # Static IP definitions and network topology mappings
-│   └── packages/          # App, CLI and font lists shared by NixOS and macOS
+│   └── hosts.nix          # Static IP definitions and network topology mappings
 ├── machines/              # Host-specific configurations
 │   ├── desktop/           # Workstation and laptop host configurations (nasaPC, toasterBTW)
 │   └── server/            # LXC and VM server configurations (adguard-home, lonely-lodge, retail-row, tailscale)
+├── nixos/                 # Linux only
+│   ├── core/              # Every Linux host: users, SSH, firewall, boot, locale
+│   ├── desktop/           # Graphical environments, audio, virtualization, Linux-only apps
+│   ├── server/            # Hardened baseline, security profiles, monitoring agents
+│   └── disko-config.nix   # Declarative disk partition layouts
 ├── scripts/               # Operational automation scripts (devshell setup, git hooks)
 │   └── env-catcher/       # Secret & .env discovery and backup utility ([README](scripts/env-catcher/README.md))
 ├── flake.nix              # Main flake entrypoint defining nixosConfigurations
@@ -46,7 +48,7 @@ This repository uses NixOS 26.05 and the following declarative tools:
 | :--- | :--- | :--- | :--- | :--- |
 | **nasaPC** | Desktop | Dynamic (DHCP) | High-performance workstation. NVIDIA proprietary drivers, Steam, GameMode optimizations. | `machines/desktop/nasaPC` |
 | **toasterBTW** | Workstation | Dynamic (DHCP) | Mobile laptop setup. TLP power management, Intel/NVIDIA hybrid graphics (PRIME offloading), thermald. | `machines/desktop/toasterBTW` |
-| **macNbolognaise** | MacBook (nix-darwin) | Dynamic (DHCP) | Apple Silicon laptop. Shared CLI package lists from `lib/packages`, GUI apps as Homebrew casks via nix-homebrew. Switch locally with `just mac`. | `machines/darwin/macNbolognaise` |
+| **macNbolognaise** | MacBook (nix-darwin) | Dynamic (DHCP) | Apple Silicon laptop. CLI tools and app list shared with the Linux desktops through `common/desktop`, GUI apps as Homebrew casks via nix-homebrew. Switch locally with `just mac`. | `machines/darwin/macNbolognaise` |
 | **adguard-home** | Server (LXC) | `192.168.10.100` | Primary DNS resolution and ad-blocking server (on rebootvan). | `machines/server/adguard-home` |
 | **adguard-home-zp** | Server (LXC) | `192.168.10.150` | Secondary DNS resolution and ad-blocking server (on zeropoint). | `machines/server/adguard-home` |
 | **lobby** | Server (LXC) | `192.168.10.101` | Central homelab gateway dashboard (Homepage), Gatus status monitoring, ntfy push notification server, and Healthchecks.io heartbeat ping. | `machines/server/lobby` |
@@ -58,7 +60,7 @@ This repository uses NixOS 26.05 and the following declarative tools:
 | **greasy-grove** | Server (LXC) | `192.168.10.105` | Kitchen, inventory & pantry logistics server hosting Homebox and KitchenOwl. | `machines/server/greasy-grove` |
 | **risky-reels** | Server (LXC) | `192.168.10.106` | Jellyfin media streaming server with VA-API hardware transcoding (on supplydrop). | `machines/server/risky-reels` |
 | **the-vault** | Server (LXC) | `192.168.10.109` | PrivateBin zero-knowledge, burn-after-reading secret sharing at `privatebin.dotsem.be`. | `machines/server/the-vault` |
-| **tilted-towers** | Server (VM) | `192.168.10.112` | Isolated AI agent host: per-agent users with optional GitHub App identities, T3 Code + Codex, rootless podman, tailnet-only access, egress limited to the internet and greasy-grove. Does not use `common/core` or `common/server`. | `machines/server/tilted-towers` |
+| **tilted-towers** | Server (VM) | `192.168.10.112` | Isolated AI agent host: per-agent users with optional GitHub App identities, T3 Code + Codex, rootless podman, tailnet-only access, egress limited to the internet and greasy-grove. Imports only selected modules from `common/core`, `nixos/core` and `nixos/server`. | `machines/server/tilted-towers` |
 | **tailscale** | Server (LXC) | `192.168.10.110` | Secure remote access subnet router and exit node. | `machines/server/tailscale` |
 
 ## Getting Started & Workflows
