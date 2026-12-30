@@ -81,28 +81,21 @@ the-vault: (rebuild "the-vault")
 [group('hosts')]
 tilted-towers: (rebuild "tilted-towers")
 
-# Prepare target configuration for initial fast bootstrap (essential apps only)
-[group('bootstrap')]
-bootstrap-prep:
-    ./scripts/toggle-profile.sh disable
-
-# Install NixOS onto a clean target machine using nixos-anywhere
+# Install NixOS onto a clean target machine using nixos-anywhere; desktops install faster as <host>-minimal
 [confirm("This wipes the target's disk. Continue? [y/N]")]
 [group('bootstrap')]
 install host ip:
     nix run github:nix-community/nixos-anywhere -- --flake ".#{{ host }}" "nixos@{{ ip }}" --option ssh-extra-opts "-C"
 
-# Perform post-install over SSH (enables full profile and rebuilds target host)
+# Perform post-install over SSH (switches a <host>-minimal install to the full config)
 [group('bootstrap')]
 post-install host ip:
-    ./scripts/toggle-profile.sh enable
     nix run nixpkgs#nixos-rebuild -- switch --flake .#{{ host }} --target-host sem@{{ ip }} --ask-sudo-password --use-substitutes
 
-# Perform post-install locally (enables full profile and rebuilds local host)
+# Perform post-install locally (switches a <host>-minimal install to the full config)
 [group('bootstrap')]
 [linux]
 post-install-local host:
-    ./scripts/toggle-profile.sh enable
     sudo nixos-rebuild switch --flake .#{{ host }}
 
 # Build the Proxmox NixOS LXC template tarball

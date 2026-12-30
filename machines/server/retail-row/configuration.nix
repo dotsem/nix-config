@@ -11,8 +11,8 @@ in
 {
   imports = [
     ./hardware-configuration.nix
-    ../../../common/core/default.nix
-    ../../../common/server/default.nix
+    ../../../nixos/core/default.nix
+    ../../../nixos/server/default.nix
   ];
 
   networking.hostName = "retail-row";

@@ -12,8 +12,8 @@ in
 {
   imports = [
     (modulesPath + "/virtualisation/proxmox-lxc.nix")
-    ../../../common/core/default.nix
-    ../../../common/server/default.nix
+    ../../../nixos/core/default.nix
+    ../../../nixos/server/default.nix
   ];
 
   fileSystems."/" = {

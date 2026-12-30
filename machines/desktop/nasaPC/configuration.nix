@@ -1,7 +1,7 @@
 { config, pkgs, ... }: {
   imports = [
     ./hardware-configuration.nix
-    ../../../common/disko-config.nix
+    ../../../nixos/disko-config.nix
   ];
 
   networking.hostName = "nasaPC";

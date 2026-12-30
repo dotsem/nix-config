@@ -13,7 +13,7 @@
   homebrew = {
     enable = true;
     onActivation.cleanup = "uninstall";
-    # mac-only system tools; apps shared with linux are in lib/packages/apps.nix
+    # mac-only system tools; apps shared with linux are in common/desktop/apps.nix
     casks = [
       "karabiner-elements"
       # self-updating, so its settings.luau schema can move ahead of the dotfiles config
@@ -21,9 +21,6 @@
       "middleclick"
       "linearmouse"
       "google-drive"
-      "codex"
-      "t3-code"
-      "gitcomet"
       "tailscale-app"
     ];
   };

@@ -1,7 +1,7 @@
 { config, pkgs, lib, ... }:
 let
-  sync = import ../../lib/dotfiles-sync.nix { inherit pkgs; url = config.custom.dotfilesUrl; };
-  progDirs = import ../../lib/prog-dirs.nix lib;
+  sync = import ../lib/dotfiles-sync.nix { inherit pkgs; url = config.custom.dotfilesUrl; };
+  progDirs = import ../lib/prog-dirs.nix lib;
   # the standard home folders already exist on macos, only the project tree is ours
   setup = pkgs.writeShellScript "dotfiles-setup" ''
     mkdir -p ${progDirs}
@@ -9,7 +9,7 @@ let
   '';
 in
 {
-  # darwin counterpart of common/core/dotfiles-setup.nix: systemd doesn't exist here
+  # darwin counterpart of nixos/core/dotfiles-setup.nix: systemd doesn't exist here
   launchd.user.agents.dotfiles-setup = {
     command = "${setup}";
     serviceConfig = {
