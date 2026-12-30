@@ -165,7 +165,7 @@ nix run github:nix-community/nixos-anywhere -- \
 
 - **Why not `just install`:** that recipe doesn't pass `--copy-host-keys`. The VM would generate a new host key and fail to decrypt its secrets.
 - **From the Mac:** this works as is. `nixos-anywhere` builds on the target when the local machine can't.
-- **`just bootstrap-prep` and `just post-install`** aren't needed. They toggle the desktop package profile, which servers don't use.
+- **`just post-install`** isn't needed. It switches a desktop from its `<host>-minimal` install to the full config, and servers have no minimal variant.
 
 The VM reboots into the installed system on its static IP. Check it:
 

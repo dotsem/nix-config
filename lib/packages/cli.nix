@@ -91,4 +91,5 @@ pkgs: with pkgs; [
   jdk21
   claude-code
   azure-functions-core-tools
+  android-tools
 ]

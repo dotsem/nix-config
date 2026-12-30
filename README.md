@@ -22,18 +22,19 @@ This repository uses NixOS 26.05 and the following declarative tools:
 │   ├── core/              # Global baseline (user accounts, shell settings, SSH keys, boot settings)
 │   ├── desktop/           # Graphical environments, audio, display managers, virtualization
 │   ├── server/            # Hardened baseline, security profiles, monitoring agents
-│   ├── packages/          # System-wide package definitions and profile toggle states
+│   ├── packages/          # NixOS desktop packages (shared app lists live in lib/packages)
 │   └── disko-config.nix   # Declarative disk partition layouts
 ├── devshell/              # Language-specific devshell configurations
 │   └── flake.nix          # Flake outputs for Rust, Go, Python, Web, Flutter, C/C++, C#, Java, PHP
 ├── docker/                # Multi-container orchestration configurations
 │   └── logging/           # Central Grafana, Loki, and Prometheus telemetry stack
 ├── lib/                   # Infrastructure configuration helpers
-│   └── hosts.nix          # Static IP definitions and network topology mappings
+│   ├── hosts.nix          # Static IP definitions and network topology mappings
+│   └── packages/          # App, CLI and font lists shared by NixOS and macOS
 ├── machines/              # Host-specific configurations
 │   ├── desktop/           # Workstation and laptop host configurations (nasaPC, toasterBTW)
 │   └── server/            # LXC and VM server configurations (adguard-home, lonely-lodge, retail-row, tailscale)
-├── scripts/               # Operational automation scripts (devshell setup, profile toggle, git hooks)
+├── scripts/               # Operational automation scripts (devshell setup, git hooks)
 │   └── env-catcher/       # Secret & .env discovery and backup utility ([README](scripts/env-catcher/README.md))
 ├── flake.nix              # Main flake entrypoint defining nixosConfigurations
 └── .sops.yaml             # SOPS recipient key mapping and encryption scope rules
@@ -126,17 +127,13 @@ just rebuild <host> boot --ip <target-ip>
 
 To deploy NixOS onto a target machine over SSH using `nixos-anywhere`:
 
-1. **Disable heavy desktop profiles for fast bootstrapping**:
+1. **Execute remote installation**. Desktops have a `<host>-minimal` output without the heavy apps, for a faster first install:
    ```bash
-   just bootstrap-prep
+   just install <host>-minimal <target-ip>   # desktop
+   just install <host> <target-ip>           # server
    ```
 
-2. **Execute remote installation**:
-   ```bash
-   just install <host> <target-ip>
-   ```
-
-3. **Activate full package profile & finalize deployment**:
+2. **Switch a desktop to its full configuration**:
    * Remote targets:
      ```bash
      just post-install <host> <target-ip>

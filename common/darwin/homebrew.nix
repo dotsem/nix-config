@@ -21,9 +21,6 @@
       "middleclick"
       "linearmouse"
       "google-drive"
-      "codex"
-      "t3-code"
-      "gitcomet"
       "tailscale-app"
     ];
   };

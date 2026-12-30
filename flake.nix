@@ -59,6 +59,31 @@
         ] ++ extraModules;
       };
 
+      mkDesktop = extraModules: nixpkgs.lib.nixosSystem {
+        system = "x86_64-linux";
+        specialArgs = { inherit inputs; };
+        modules = [
+          ./common/core
+          ./common/desktop
+          ./common/packages
+          inputs.disko.nixosModules.disko
+          inputs.sops-nix.nixosModules.sops
+        ] ++ extraModules;
+      };
+
+      desktops = {
+        nasaPC = [ ./machines/desktop/nasaPC/configuration.nix ];
+        toasterBTW = [ ./machines/desktop/toasterBTW/configuration.nix ];
+        testLaptop = [ ./machines/desktop/testLaptop/configuration.nix ];
+      };
+
+      # <host>-minimal skips the heavy apps so the first install is fast. The hostname stays
+      # <host>, so the next rebuild picks the full config.
+      minimalDesktops = nixpkgs.lib.mapAttrs' (name: modules:
+        nixpkgs.lib.nameValuePair "${name}-minimal"
+          (mkDesktop (modules ++ [ { custom.desktop.fullProfile.enable = false; } ]))
+      ) desktops;
+
       # isolated agent hosts: unstable (t3code/codex), no common/core or common/server
       mkAgentHost = extraModules: nixpkgs.lib.nixosSystem {
         system = "x86_64-linux";
@@ -70,47 +95,8 @@
       };
     in
     {
-      nixosConfigurations = {
+      nixosConfigurations = nixpkgs.lib.mapAttrs (_: mkDesktop) desktops // minimalDesktops // {
         tilted-towers = mkAgentHost [ ./machines/server/tilted-towers/configuration.nix ];
-
-        nasaPC = nixpkgs.lib.nixosSystem {
-          system = "x86_64-linux";
-          specialArgs = { inherit inputs; };
-          modules = [
-            ./common/core
-            ./common/desktop
-            ./common/packages
-            inputs.disko.nixosModules.disko
-            inputs.sops-nix.nixosModules.sops
-            ./machines/desktop/nasaPC/configuration.nix
-          ];
-        };
-
-        toasterBTW = nixpkgs.lib.nixosSystem {
-          system = "x86_64-linux";
-          specialArgs = { inherit inputs; };
-          modules = [
-            ./common/core
-            ./common/desktop
-            ./common/packages
-            inputs.disko.nixosModules.disko
-            inputs.sops-nix.nixosModules.sops
-            ./machines/desktop/toasterBTW/configuration.nix
-          ];
-        };
-
-        testLaptop = nixpkgs.lib.nixosSystem {
-          system = "x86_64-linux";
-          specialArgs = { inherit inputs; };
-          modules = [
-            ./common/core
-            ./common/desktop
-            ./common/packages
-            inputs.disko.nixosModules.disko
-            inputs.sops-nix.nixosModules.sops
-            ./machines/desktop/testLaptop/configuration.nix
-          ];
-        };
 
         retail-row = mkServer [
           inputs.disko.nixosModules.disko
