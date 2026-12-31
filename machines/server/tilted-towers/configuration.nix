@@ -71,7 +71,7 @@ in
     interface = "ens18";
   };
   # public resolvers: the LAN resolver (adguard) is in the blocked private range
-  networking.nameservers = dns.resolvers;
+  networking.nameservers = dns.resolvers ++ [ (builtins.head dns.fallback.resolvers) ];
 
   # core/security.nix sets "no"; just rebuild deploys as root@ip
   services.openssh.settings.PermitRootLogin = lib.mkForce "prohibit-password";

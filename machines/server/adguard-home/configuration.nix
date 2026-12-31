@@ -25,7 +25,7 @@ in
 
   sops.defaultSopsFile = ./secrets.yaml;
 
-  networking.nameservers = lib.mkForce dns.resolvers;
+  networking.nameservers = lib.mkForce (dns.resolvers ++ [ (builtins.head dns.fallback.resolvers) ]);
 
   # Disable systemd-resolved so AdGuard Home can bind to port 53
   services.resolved.enable = false;
@@ -42,8 +42,11 @@ in
       dns = {
         bind_hosts = [ "0.0.0.0" ];
         port = 53;
-        bootstrap_dns = dns.resolvers;
+        bootstrap_dns = dns.resolvers ++ dns.fallback.resolvers;
         upstream_dns = dns.doh;
+        fallback_dns = dns.fallback.doh;
+        # the fallback only starts after this, and at the default 10s clients have already given up
+        upstream_timeout = "1s";
       };
       filtering = {
         protection_enabled = true;
