@@ -231,6 +231,13 @@
             };
           }
           {
+            "dotminos" = {
+              icon = "https://dotminos.dotsem.be/favicon.svg";
+              href = "https://dotminos.dotsem.be";
+              siteMonitor = "https://dotminos.dotsem.be";
+            };
+          }
+          {
             "Portfolio" = {
               icon = "/assets/favicon.png";
               href = "https://dotsem.be";

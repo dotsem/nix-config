@@ -40,6 +40,7 @@ in
   users.users.sem.openssh.authorizedKeys.keys = [
     keys.production-wwb
     keys.production-gostrategy
+    keys.production-dotminos
   ];
 
   # Disk configuration (overriding disko-config.nix default)
@@ -63,6 +64,11 @@ in
     hosts.battle-bus-sd.ip
     hosts.lonely-lodge.ip
   ];
+  # dotminos: only through the ingress
+  custom.server.portAllowlist."2000" = [
+    hosts.battle-bus.ip
+    hosts.battle-bus-sd.ip
+  ];
 
   networking.firewall.allowedTCPPorts = [
     22
@@ -72,5 +78,7 @@ in
     # World Wide Bulb
     5000
     5010
+    # dotminos
+    2000
   ];
 }

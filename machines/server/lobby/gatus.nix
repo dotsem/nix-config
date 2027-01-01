@@ -98,6 +98,13 @@ let
           conditions = [ "[STATUS] == 200" ];
         }
         {
+          name = "dotminos";
+          group = "Projects";
+          url = "https://dotminos.dotsem.be";
+          interval = "1m";
+          conditions = [ "[STATUS] == 200" ];
+        }
+        {
           name = "Portfolio";
           group = "Projects";
           url = "https://dotsem.be";

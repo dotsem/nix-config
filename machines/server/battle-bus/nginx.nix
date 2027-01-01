@@ -116,6 +116,14 @@ in
         };
       };
 
+      "dotminos.dotsem.be" = {
+        locations = securityLocations // {
+          "/" = {
+            proxyPass = "http://${hosts.retail-row.ip}:2000";
+          };
+        };
+      };
+
       # Internal Stuff
       "lobby.dotsem.be" = {
         serverAliases = [
