@@ -1,22 +1,24 @@
 #!/usr/bin/env bash
 # Runs `just <host>` for every given host in parallel and reports which ones failed.
-# usage: rebuild-all.sh [--force] [--tmux|--panes] [--jobs N] <host>...
+# --recipe "<name> [option]..." runs `just <name> [option]... <host>` instead.
+# usage: rebuild-all.sh [--force] [--tmux|--panes] [--jobs N] [--recipe R] <host>...
 set -euo pipefail
 args=("$@")
 
-force="" view="" jobs=0 # parallel reads 0 as no limit
+force="" view="" recipe="" jobs=0 # parallel reads 0 as no limit
 while [ $# -gt 0 ]; do
   case $1 in
     --force) force=--force ;;
     --tmux) view=windows ;;
     --panes) view=panes ;;
     --jobs) jobs=${2:?--jobs needs a number}; shift ;;
+    --recipe) recipe=${2:?--recipe needs a recipe}; shift ;;
     -*) echo "unknown option: $1" >&2; exit 2 ;;
     *) break ;;
   esac
   shift
 done
-[ $# -gt 0 ] || { echo "usage: $0 [--force] [--tmux|--panes] [--jobs N] <host>..." >&2; exit 2; }
+[ $# -gt 0 ] || { echo "usage: $0 [--force] [--tmux|--panes] [--jobs N] [--recipe R] <host>..." >&2; exit 2; }
 
 # Outside tmux, start a session that runs this same script. Detaching leaves the deploys running in it.
 if [ -n "$view" ] && [ -z "${TMUX:-}" ]; then
@@ -97,14 +99,14 @@ show_result() {
 
 deploy() {
   local host=$1 rc=0 result=ok
-  # shellcheck disable=SC2086 # an empty $force must not become an argument
-  just "$host" $force 2>&1 | tee "$logs/$host.log" || rc=$?
+  # shellcheck disable=SC2086 # $recipe holds several words, and empty values must not become arguments
+  just $recipe "$host" $force 2>&1 | tee "$logs/$host.log" || rc=$?
   [ "$rc" -eq 0 ] || result=FAIL
   show_result "$host" "$result"
   return "$rc"
 }
 export -f deploy show_result
-export force logs view
+export force logs recipe view
 
 exec 3>&1
 if [ "$view" = panes ]; then

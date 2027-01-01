@@ -142,7 +142,7 @@ In the [`justfile`](../justfile), add a recipe and append `<host>` to the `rebui
 
 ```just
 [group('hosts')]
-<host>: (rebuild "<host>")
+<host>: (rebuild-host "<host>")
 ```
 
 ## 6. Install

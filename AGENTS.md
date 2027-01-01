@@ -98,6 +98,6 @@ When provisioning or modifying a server target, complete all applicable steps:
 
 ## 4. Operational & Deployment Context
 
-- Deployments are executed via `just` (e.g., `just <hostname>` or `just rebuild <host> <ip>`).
+- Deployments are executed via `just` (e.g., `just <hostname>` or `just rebuild <host>... [--ip <ip>]`).
 - Initial provisioning uses `nixos-anywhere` via `just install <host> <ip>`.
 - **Execution Boundary**: Leave actual deployment, remote switching, and rebuild commands to the human user. Non-deploying evaluation checks (e.g., `nix flake check`, `nix eval`) may be used by AI to validate syntax.

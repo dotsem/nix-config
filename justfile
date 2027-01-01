@@ -5,14 +5,25 @@ set minimum-version := "1.56.0"
 list:
     @just --list
 
-# an arm machine can't build x86 closures, so there the server builds its own, after a check that it has the memory for it
+# Rebuild one or more NixOS hosts, several in parallel; --jobs, --tmux and --panes work as in rebuild-all, --force skips the compile check
+[arg('action', long, pattern='switch|boot|test|build|dry-activate')]
+[arg('force', long, value='--force')]
+[arg('ip', long)]
+[arg('jobs', long)]
+[arg('panes', long, value='--panes')]
+[arg('tmux', long, value='--tmux')]
+[group('deploy')]
+rebuild action="switch" force="" ip="" jobs="0" panes="" tmux="" +hosts:
+    {{ if hosts =~ '(^| )(switch|boot|test|build|dry-activate)( |$)' { error("pass the action as --action <action>") } else { "" } }}
+    {{ if ip != "" { if hosts =~ ' ' { error("--ip only works with a single host") } else { "" } } else { "" } }}
+    @{{ if hosts + tmux + panes =~ ' |--' { "bash scripts/rebuild-all.sh " + force + " " + tmux + " " + panes + " --jobs " + jobs + " --recipe 'rebuild --action " + action + (if ip != "" { " --ip " + ip } else { "" }) + "' " + hosts } else { "just rebuild-host " + force + (if ip != "" { " --ip " + ip } else { "" }) + " " + hosts + " " + action } }}
 
-# Rebuild a NixOS host; the IP comes from lib/hosts.nix unless --ip is given, --force skips the compile check
+# an arm machine can't build x86 closures, so there the server builds its own, after a check that it has the memory for it
 [arg('action', pattern='switch|boot|test|build|dry-activate')]
 [arg('force', long, value='true')]
 [arg('ip', long)]
-[group('deploy')]
-rebuild host action="switch" force="" ip=shell('nix eval --raw --file lib/hosts.nix "$1"', host + ".ip"):
+[private]
+rebuild-host host action="switch" force="" ip=shell('nix eval --raw --file lib/hosts.nix "$1"', host + ".ip"):
     {{ if force == "true" { "" } else if arch() == "aarch64" { "bash scripts/check-remote-build.sh " + host + " " + ip } else { "" } }}
     nix run nixpkgs#nixos-rebuild -- {{ action }} --flake .#{{ host }} --target-host root@{{ ip }} {{ if arch() == "aarch64" { "--build-host root@" + ip } else { "" } }} --use-substitutes
 
@@ -49,11 +60,11 @@ adguard-home force="": (adguard-home-rv force) (adguard-home-zp force)
 
 [arg('force', long, value='true')]
 [group('hosts')]
-adguard-home-rv force="": (rebuild "adguard-home" "switch" force)
+adguard-home-rv force="": (rebuild-host "adguard-home" "switch" force)
 
 [arg('force', long, value='true')]
 [group('hosts')]
-adguard-home-zp force="": (rebuild "adguard-home-zp" "switch" force)
+adguard-home-zp force="": (rebuild-host "adguard-home-zp" "switch" force)
 
 # Rebuild both battle-bus nodes
 [arg('force', long, value='true')]
@@ -62,47 +73,47 @@ battle-bus force="": (battle-bus-rv force) (battle-bus-sd force)
 
 [arg('force', long, value='true')]
 [group('hosts')]
-battle-bus-rv force="": (rebuild "battle-bus" "switch" force)
+battle-bus-rv force="": (rebuild-host "battle-bus" "switch" force)
 
 [arg('force', long, value='true')]
 [group('hosts')]
-battle-bus-sd force="": (rebuild "battle-bus-sd" "switch" force)
+battle-bus-sd force="": (rebuild-host "battle-bus-sd" "switch" force)
 
 [arg('force', long, value='true')]
 [group('hosts')]
-greasy-grove force="": (rebuild "greasy-grove" "switch" force)
+greasy-grove force="": (rebuild-host "greasy-grove" "switch" force)
 
 [arg('force', long, value='true')]
 [group('hosts')]
-lobby force="": (rebuild "lobby" "switch" force)
+lobby force="": (rebuild-host "lobby" "switch" force)
 
 [arg('force', long, value='true')]
 [group('hosts')]
-lonely-lodge force="": (rebuild "lonely-lodge" "switch" force)
+lonely-lodge force="": (rebuild-host "lonely-lodge" "switch" force)
 
 [arg('force', long, value='true')]
 [group('hosts')]
-retail-row force="": (rebuild "retail-row" "switch" force)
+retail-row force="": (rebuild-host "retail-row" "switch" force)
 
 [arg('force', long, value='true')]
 [group('hosts')]
-risky-reels force="": (rebuild "risky-reels" "switch" force)
+risky-reels force="": (rebuild-host "risky-reels" "switch" force)
 
 [arg('force', long, value='true')]
 [group('hosts')]
-salty-springs force="": (rebuild "salty-springs" "switch" force)
+salty-springs force="": (rebuild-host "salty-springs" "switch" force)
 
 [arg('force', long, value='true')]
 [group('hosts')]
-tailscale force="": (rebuild "tailscale" "switch" force)
+tailscale force="": (rebuild-host "tailscale" "switch" force)
 
 [arg('force', long, value='true')]
 [group('hosts')]
-the-vault force="": (rebuild "the-vault" "switch" force)
+the-vault force="": (rebuild-host "the-vault" "switch" force)
 
 [arg('force', long, value='true')]
 [group('hosts')]
-tilted-towers force="": (rebuild "tilted-towers" "switch" force)
+tilted-towers force="": (rebuild-host "tilted-towers" "switch" force)
 
 # Install NixOS onto a clean target machine using nixos-anywhere; desktops install faster as <host>-minimal
 [confirm("This wipes the target's disk. Continue? [y/N]")]

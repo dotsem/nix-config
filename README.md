@@ -147,7 +147,10 @@ just rebuild-all --tmux
 
 # Rebuild any host, optionally with another action or IP
 just rebuild <host>
-just rebuild <host> boot --ip <target-ip>
+just rebuild <host> --action boot --ip <target-ip>
+
+# Rebuild several hosts in parallel; also takes --jobs, --panes and --tmux
+just rebuild <host> <host> <host>
 ```
 
 On an ARM machine (the Mac) the server builds its own closure. The deploy stops if the server would have to compile packages with less than 4 GB memory free, or any package nixpkgs marks as a heavy build; add `--force` to any deploy recipe to deploy anyway.

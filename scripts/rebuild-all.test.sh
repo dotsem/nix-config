@@ -52,6 +52,10 @@ run --force good-a
 expect_line $'good-a\targs: good-a --force'
 echo "ok   passes --force to every host"
 
+run --recipe "some-recipe --option value" --force good-a
+expect_line $'good-a\targs: some-recipe --option value good-a --force'
+echo "ok   runs the given recipe with the host as argument"
+
 run --jobs 1 good-a good-b
 [ "$rc" -eq 0 ] || fail "--jobs must be accepted, got exit $rc"
 [ "$(grep -c 'args: ' <<<"$out")" -eq 2 ] || fail "--jobs 1 must still deploy every host"
