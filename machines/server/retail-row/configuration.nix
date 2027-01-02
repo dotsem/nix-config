@@ -40,7 +40,6 @@ in
   users.users.sem.openssh.authorizedKeys.keys = [
     keys.production-wwb
     keys.production-gostrategy
-    keys.production-dotminos
   ];
 
   # Disk configuration (overriding disko-config.nix default)
@@ -64,11 +63,15 @@ in
     hosts.battle-bus-sd.ip
     hosts.lonely-lodge.ip
   ];
-  # dotminos: only through the ingress
-  custom.server.portAllowlist."2000" = [
-    hosts.battle-bus.ip
-    hosts.battle-bus-sd.ip
-  ];
+
+  custom.server.deploys.dotminos = {
+    key = keys.production-dotminos;
+    image = "ghcr.io/dotsem/dotminos";
+    port = 2000;
+    repo = "dotminos";
+    rev = "3b565c3101b04137fbcf92e82075963b432bd66e";
+    hash = "sha256-87y9dgRmHOTkD3dwioDH+KafL0oKVkgHJZ5SUJs3dTM=";
+  };
 
   networking.firewall.allowedTCPPorts = [
     22
@@ -78,7 +81,5 @@ in
     # World Wide Bulb
     5000
     5010
-    # dotminos
-    2000
   ];
 }
