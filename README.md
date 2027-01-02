@@ -155,6 +155,8 @@ just rebuild <host> <host> <host>
 
 On an ARM machine (the Mac) the server builds its own closure. The deploy stops if the server would have to compile packages with less than 4 GB memory free, or any package nixpkgs marks as a heavy build; add `--force` to any deploy recipe to deploy anyway.
 
+To let the CI of a project deploy to a server, see [Add a new deployment](docs/new-deployment.md).
+
 ### Initial Node Installation (Bootstrap)
 
 To deploy NixOS onto a target machine over SSH using `nixos-anywhere`:
