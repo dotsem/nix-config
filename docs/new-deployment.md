@@ -2,7 +2,7 @@
 
 Let the CI of a project deploy a container to one of the servers, without giving it access to that server.
 
-Every project gets its own SSH key and user. That key can do one thing: ask the server to start an image of that project. The server runs its own copy of the deploy script, waits until the container is healthy, and puts the previous version back when it isn't. The module behind this is [`nixos/server/deploys.nix`](../nixos/server/deploys.nix).
+Every project gets its own SSH key and its own user with a rootless Docker. The key can do one thing: ask the server to start an image of that project. The server runs its own copy of the deploy script, waits until the container is healthy, and puts the previous version back when it isn't. Nothing runs as root, and a project can't reach the files, secrets or containers of another one. The module behind this is [`nixos/server/deploys.nix`](../nixos/server/deploys.nix).
 
 ```text
 GitHub Actions  ── ssh deploy-<project>@<host> sha256:<digest> ──►  server
@@ -29,13 +29,15 @@ The easiest start is copying these from [dotminos](https://github.com/dotsem/dot
 
 | File | Must do |
 | :--- | :--- |
-| `docker-compose.yaml` | use `${IMAGE}` and `${PORT}`, have a `healthcheck`, and a unique `name` and `container_name` |
+| `docker-compose.yaml` | use `${IMAGE}` and `${PORT}`, have a `healthcheck` and a `container_name`, and no `logging` |
 | `scripts/deploy.sh` | take an image and a state folder, read `PORT`, exit with an error when the container isn't healthy |
 | `Dockerfile` | carry the label `org.opencontainers.image.source`, which `deploy.sh` uses to clean up old images |
 | `.github/actions/deploy` | connect over Tailscale and send the digest to `deploy-<project>@<host>` |
 
 - **No health check, no rollback:** without one, a container that starts but doesn't work counts as healthy.
-- **One image and one port per project.** The module doesn't support more.
+- **No `logging` in the compose file.** The server logs to the journal, which Alloy sends to Loki with a `container` label. Another log driver never gets there.
+- **The app doesn't see client IP addresses.** Rootless Docker replaces them, so use the `X-Forwarded-For` header from `battle-bus`. That also means an app can't allow or block by address itself.
+- **One image and one port per project,** and the port has to be 1024 or higher. The module doesn't support more.
 - Other people should be able to run the project with only `docker compose up` and an `.env`. Ship an `.env.example`, and never let the project depend on this repo.
 
 Push this to GitHub before step 4, which needs the commit.
@@ -69,7 +71,7 @@ custom.server.deploys.<project> = {
 
 Set `owner` too when the repo isn't under `dotsem`.
 
-`rev` is the commit whose `docker-compose.yaml` and `scripts/deploy.sh` run **as root** on the server, so read both files first. Get its hash with:
+`rev` is the commit whose `docker-compose.yaml` and `scripts/deploy.sh` run on the server, so read both files first. Get its hash with:
 
 ```bash
 nix flake prefetch --json github:dotsem/<project>/<full commit sha> | jq -r .hash
@@ -82,30 +84,27 @@ Skip this when the app doesn't need any.
 | Kind | Where |
 | :--- | :--- |
 | Read by the app, not secret | `env` |
-| Read by the app, secret | sops, through `secretEnvFile` |
+| Read by the app, secret | sops, through `secretEnv` |
 | Built into a frontend (`VITE_…`) | the project itself. Visitors can read it, so never a secret |
 
-Add the secret with `sops machines/server/<host>/secrets.yaml`, then:
+Add the secret with `sops machines/server/<host>/secrets.yaml`, for example as `<project>_db_password`. Then:
 
 ```nix
-sops.secrets.<project>_db_password = { };
-sops.templates.<project>-env.content = ''
-  DB_PASSWORD='${config.sops.placeholder.<project>_db_password}'
-'';
-
 custom.server.deploys.<project> = {
   # …
   env = {
     APP_ENV = "production";
   };
-  secretEnvFile = config.sops.templates.<project>-env.path;
+  secretEnv = {
+    DB_PASSWORD = "<project>_db_password"; # the name in secrets.yaml, not the secret itself
+  };
 };
 ```
 
 The compose file picks them up as `${APP_ENV}` and `${DB_PASSWORD}`.
 
 - **`env` is public:** it ends up in the nix store and in this repo.
-- **Keep the single quotes,** otherwise compose can change a `$` in the value. Write a `'` inside the value as `\'`.
+- **Secrets** are only readable by the user of that project. Write a `'` inside a secret as `\'`.
 
 ## 5. Make it reachable
 
@@ -170,9 +169,25 @@ Once the site is live, add it to Gatus and Homepage in [`machines/server/lobby`]
 | `docker-compose.yaml` or `scripts/deploy.sh` | read the diff, update `rev` and `hash`, `just <host>`, then deploy again |
 | `env` or a secret | `just <host>`, then deploy again. A rebuild alone doesn't restart the container |
 | Replace the key | new key in `lib/keys.nix`, `just <host>`, then update `SSH_PRIVATE_KEY` |
-| Remove the project | `docker rm -f <container>` on the server, then delete its entry, key, virtual host and volumes |
+| Remove the project | back up its volumes if you need them, delete its entry, key and virtual host, `just <host>`, then delete `/home/deploy-<project>` |
 
 To deploy again without a new version, re-run the last deploy job in GitHub Actions.
+
+## Looking inside
+
+The system-wide `docker ps` doesn't show these containers. Open a shell with the Docker of the project, as root:
+
+```bash
+sudo -u deploy-<project> DOCKER_HOST=unix:///run/user/$(id -u deploy-<project>)/docker.sock bash
+docker ps
+```
+
+Its logs, and those of its Docker:
+
+```bash
+journalctl CONTAINER_NAME=<container>
+journalctl _UID=$(id -u deploy-<project>)
+```
 
 ## Troubleshooting
 
@@ -183,6 +198,7 @@ To deploy again without a new version, re-run the last deploy job in GitHub Acti
 | `Host key verification failed` | `SSH_KNOWN_HOSTS` is empty, has the wrong `<ip>`, or the server was reinstalled. |
 | `expected an image digest` in CI | The step that looks up the digest returned nothing. Check the log of the push. |
 | `denied` or `unauthorized` while pulling | The GHCR package is still private. |
+| `Cannot connect to the Docker daemon` | The Docker of the project isn't running. Check `systemctl --user -M deploy-<project>@ status docker` on the server. |
 | `did not become healthy` | The logs of the container are in the job output. The previous version is running again. |
 | A variable is empty in the container | It is missing in `env` or the sops template, or the deploy wasn't run again after the rebuild. |
 | 502 on `<domain>` | Nothing runs on `<port>` yet, or the port in `nginx.nix` is wrong. |

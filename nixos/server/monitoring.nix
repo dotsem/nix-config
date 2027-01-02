@@ -35,6 +35,13 @@ in
         source_labels = ["__journal__systemd_unit"]
         target_label  = "unit"
       }
+      // only the rootless dockers of deploys.nix: the system docker logs here too, and
+      // loki.source.docker already ships those under the same label
+      rule {
+        source_labels = ["__journal__systemd_user_unit", "__journal_container_name"]
+        regex         = "docker\\.service;(.+)"
+        target_label  = "container"
+      }
     }
 
     loki.source.journal "journal" {
