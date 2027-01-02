@@ -69,8 +69,8 @@ in
     image = "ghcr.io/dotsem/dotminos";
     port = 2010;
     repo = "dotminos";
-    rev = "0000000000000000000000000000000000000000";
-    hash = lib.fakeHash;
+    rev = "3b565c3101b04137fbcf92e82075963b432bd66e";
+    hash = "sha256-87y9dgRmHOTkD3dwioDH+KafL0oKVkgHJZ5SUJs3dTM=";
   };
 
   networking.firewall.allowedTCPPorts = [
