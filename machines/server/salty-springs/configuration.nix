@@ -64,6 +64,15 @@ in
     hosts.lonely-lodge.ip
   ];
 
+  custom.server.deploys.dotminos = {
+    key = keys.staging-dotminos;
+    image = "ghcr.io/dotsem/dotminos";
+    port = 2010;
+    repo = "dotminos";
+    rev = "0000000000000000000000000000000000000000";
+    hash = lib.fakeHash;
+  };
+
   networking.firewall.allowedTCPPorts = [
     22
     # GoStrategy staging

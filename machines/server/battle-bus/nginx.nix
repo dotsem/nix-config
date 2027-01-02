@@ -123,6 +123,15 @@ in
           };
         };
       };
+      "staging-dotminos.dotsem.be" = {
+        locations = securityLocations // {
+          "/" = {
+            proxyPass = "http://${hosts.salty-springs.ip}:2010";
+            # staging runs the same image as production, so only the proxy can tell search engines apart
+            extraConfig = "add_header X-Robots-Tag noindex always;";
+          };
+        };
+      };
 
       # Internal Stuff
       "lobby.dotsem.be" = {

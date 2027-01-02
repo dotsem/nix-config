@@ -2,6 +2,7 @@
 {
   imports = [
     ./boot.nix
+    ./deploys.nix
     ./security.nix
     ./monitoring.nix
     ./motd.nix

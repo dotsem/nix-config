@@ -256,6 +256,13 @@
             };
           }
           {
+            "dotminos" = {
+              icon = "https://staging-dotminos.dotsem.be/favicon.svg";
+              href = "https://staging-dotminos.dotsem.be";
+              siteMonitor = "https://staging-dotminos.dotsem.be";
+            };
+          }
+          {
             "GoStrategy" = {
               icon = "gomft.png";
               href = "https://staging-gostrategy.dotsem.be";
